@@ -11,6 +11,7 @@
 脚本只改这两处；代码、页面、其它脚本里不写第二处版本号。
 """
 import argparse
+import datetime
 import hashlib
 import io
 import json
@@ -42,6 +43,8 @@ APP_GRADLE = ANDROID_DIR / "app" / "build.gradle"
 DIST_DIR = ROOT / "dist"
 WEBSITE_DIR = ROOT / "website"
 GEN_RELEASES = ROOT / "tools" / "gen_releases.py"
+SEED_VERSIONS = ROOT / "tools" / "seed_versions.json"
+VERSIONS_PATH = SITE_DIR + "/versions.json"
 
 REPORT = []
 
@@ -151,8 +154,29 @@ def step_site(c, apk, ver_name, ver_code, note, size, sha):
     sftp.put(str(apk), "%s/%s" % (SITE_DIR, apk_name))
     with sftp.open("%s/version.json" % SITE_DIR, "w") as f:
         f.write(json.dumps(version, ensure_ascii=False).encode("utf-8"))
+
+    # 历史版本校验值归档：versions.json 按 versionCode 去重累积，远端缺失时先用种子兜底。
+    try:
+        with sftp.open(VERSIONS_PATH, "r") as rf:
+            vdata = json.loads(rf.read().decode("utf-8"))
+    except IOError:
+        vdata = json.loads(SEED_VERSIONS.read_text(encoding="utf-8")) if SEED_VERSIONS.is_file() else {"items": []}
+    items = [x for x in vdata.get("items", []) if int(x.get("versionCode", 0)) != ver_code]
+    items.append({
+        "versionName": ver_name,
+        "versionCode": ver_code,
+        "apk": apk_name,
+        "size": size,
+        "sha256": sha,
+        "date": datetime.date.today().isoformat(),
+        "signature": "release",
+    })
+    items.sort(key=lambda x: int(x.get("versionCode", 0)), reverse=True)
+    with sftp.open(VERSIONS_PATH, "w") as vf:
+        vf.write(json.dumps({"items": items}, ensure_ascii=False, indent=1).encode("utf-8"))
+
     sftp.close()
-    record("site", "PASS", "%s + version.json" % apk_name)
+    record("site", "PASS", "%s + version.json + versions.json(%d)" % (apk_name, len(items)))
     return version
 
 
@@ -202,8 +226,11 @@ def step_web(c):
     sftp = c.open_sftp()
     ssh_run(c, "mkdir -p %s/official" % SITE_DIR)
     sftp.put(str(page), "%s/official/index.html" % SITE_DIR)
+    priv = WEBSITE_DIR / "privacy.html"
+    if priv.is_file():
+        sftp.put(str(priv), "%s/official/privacy.html" % SITE_DIR)
     sftp.close()
-    record("web", "PASS", "official/index.html")
+    record("web", "PASS", "official/index.html" + (" + privacy.html" if priv.is_file() else ""))
 
 
 # ---------------- 步骤 6：本地提交并推送远端 ----------------

@@ -8,8 +8,15 @@ public final class AppConfig {
 
     private AppConfig() {}
 
-    /** 自建更新站点根地址，version.json 与安装包都放在该目录下。 */
-    public static final String BASE_URL = "http://206.187.214.190/coldsmoke/";
+    /** 更新服务器主机。绑定域名并签发证书后，把此处替换为域名。 */
+    public static final String HOST = "206.187.214.190";
+
+    /**
+     * 自建更新站点根地址，version.json 与安装包都放在该目录下。
+     * 切 HTTPS：协议改为 https、HOST 换成域名，并同步移除
+     * res/xml/network_security_config.xml 中对该 IP 的明文放行。
+     */
+    public static final String BASE_URL = "http://" + HOST + "/coldsmoke/";
 
     /** 客户端检查更新的唯一依据。 */
     public static final String VERSION_URL = BASE_URL + "version.json";

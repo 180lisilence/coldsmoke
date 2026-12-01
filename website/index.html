@@ -101,6 +101,10 @@ footer{border-top:1px solid var(--line);padding:26px 0 46px;color:var(--sub);fon
         <div class="meta">编号 6 · com.snowychunk.coldsmoke</div>
       </div>
     </div>
+    <div class="card" style="margin-top:16px">
+      <h3>历史版本校验值</h3>
+      <div class="meta" id="verlist">读取中…</div>
+    </div>
   </section>
 
   <section id="changelog">
@@ -115,6 +119,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 46px;color:var(--sub);fon
 <footer>
   <div class="wrap">
     雪迹 Cold Smoke &nbsp;|&nbsp;
+    <a href="privacy.html">隐私政策</a> &nbsp;|&nbsp;
     <a href="https://github.com/180lisilence/coldsmoke" target="_blank" rel="noopener">GitHub</a>
   </div>
 </footer>
@@ -135,6 +140,27 @@ fetch('../version.json', {cache:'no-store'})
   })
   .catch(function () {
     document.getElementById('verline').textContent = '版本信息读取失败，可直接下载最新安装包';
+  });
+
+/* 历史版本校验值：从 versions.json 读取，展示版本、日期、签名类型与短哈希 */
+fetch('../versions.json', {cache: 'no-store'})
+  .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+  .then(function (d) {
+    var box = document.getElementById('verlist');
+    var items = d.items || [];
+    if (!items.length) { box.textContent = '暂无历史记录'; return; }
+    box.innerHTML = '';
+    items.forEach(function (it) {
+      var sig = it.signature === 'release' ? '正式签名' : '旧 debug 签名';
+      var line = document.createElement('div');
+      line.style.margin = '6px 0';
+      line.textContent = 'v' + it.versionName + (it.date ? ' · ' + it.date : '') + ' · ' + sig +
+        ' · sha256 ' + (it.sha256 ? it.sha256.slice(0, 12) + '…' : '—');
+      box.appendChild(line);
+    });
+  })
+  .catch(function () {
+    document.getElementById('verlist').textContent = '历史校验值读取失败';
   });
 
 /* 更新记录：数据驱动，只展示有真实更新说明的版本，归档版本折叠成一行 */

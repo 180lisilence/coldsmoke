@@ -1,0 +1,38 @@
+# 签名迁移与密钥备份说明（雪迹 Cold Smoke）
+
+## 一、正式 release 签名信息
+
+| 项 | 值 |
+|---|---|
+| 密钥库 | `android-app/app/keystore/coldsmoke-release.jks`（PKCS12） |
+| 别名 alias | `coldsmoke` |
+| 证书主体 | `CN=ColdSmoke, OU=Dev, O=SnowChunk, L=Jiaozuo, ST=Henan, C=CN` |
+| 有效期 | 2026-12-01 至 2056-11-23 |
+| SHA-1 | `86:94:2B:4A:C6:71:68:BF:F5:A8:FE:B8:DA:B5:BA:60:D4:AC:21:00` |
+| SHA-256 | `3A:4B:5B:C3:4C:65:06:A8:4F:45:77:E5:13:9D:EC:FE:A7:22:BD:82:25:4A:9E:6C:6C:3D:7D:3B:54:1A:9E:1B` |
+
+> 口令保存在本地 `keystore/keystore.properties`，已在 `.gitignore` 排除，不入库、不写入任何文档或聊天记录。
+
+## 二、覆盖安装迁移规则
+
+- **同一正式签名**打出的后续版本，可以直接覆盖升级，数据与入口保留。
+- **旧 debug 签名**安装的版本（线上现存 1.0 / 1.0.1）与新 release 签名签名不一致，**不能直接覆盖安装**：安装器会提示签名冲突。
+- 迁移方式（二选一）：
+  1. 先卸载旧 debug 版，再安装新正式签名包（本地游戏资产随包下发，无账号数据需要迁移）；
+  2. 在更新说明与官网下载卡片写明：首次升级到正式签名版需先卸载旧版。
+- 新签名测试包在真机验证覆盖/卸载重装流程前，不要发版到市场与线上。
+
+## 三、密钥备份清单（待执行）
+
+密钥库与口令只在本机存在，正式对外分发前必须在**仓库之外**异地备份：
+
+- [ ] 备份 `coldsmoke-release.jks` 到至少一个离线/异地位置（加密U盘或私有云盘）。
+- [ ] 单独安全记录 `keystore.properties` 中的 storePassword / keyPassword（与 jks 分开存放，不要随仓库提交）。
+- [ ] 记录备份位置与负责人，丢失密钥将导致后续版本无法覆盖升级。
+- [ ] 确认 `.gitignore` 已排除 `app/keystore/`、`*.jks`、`*.keystore`、`keystore.properties`。
+
+## 四、当前状态
+
+- 线上已发布版本 1.0 / 1.0.1 为 **debug 签名**。
+- 源码已切到 release 签名配置，正式签名构建包已在本地生成并通过 `apksigner verify`，**尚未作为新版本上线**。
+- 真机签名迁移验证（卸载重装、同签名覆盖）属待执行实机项，见 `device-test-checklist.md`。
