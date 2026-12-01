@@ -12,15 +12,30 @@
   body { display:flex; flex-direction:column; align-items:center; justify-content:center;
     padding:max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); }
   .title { font-size:30px; letter-spacing:.18em; margin:0 0 6px; }
-  .sub { font-size:13px; color:var(--dim); letter-spacing:.12em; margin-bottom:40px; }
-  .wrap { width:100%; max-width:360px; display:flex; flex-direction:column; gap:18px; }
+  .sub { font-size:13px; color:var(--dim); letter-spacing:.12em; margin-bottom:32px; }
+  .wrap { width:100%; max-width:680px; display:flex; flex-direction:column; gap:18px; }
   a.card { display:block; text-decoration:none; color:var(--snow); border:1px solid var(--hair);
     border-radius:18px; padding:26px 24px; background:rgba(244,247,251,.04); }
   a.card:active { background:rgba(244,247,251,.10); }
   a.card .h { font-size:20px; letter-spacing:.1em; margin-bottom:8px; }
   a.card .d { font-size:13px; color:var(--dim); line-height:1.6; }
   .sun { color:var(--sun); }
-  .tip { margin-top:34px; font-size:12px; color:var(--dim); letter-spacing:.08em; }
+  .tip { margin-top:26px; font-size:12px; color:var(--dim); letter-spacing:.08em; text-decoration:none; }
+  .links { display:flex; gap:22px; margin-top:12px; }
+  /* 横屏宽屏：两个入口并排 */
+  @media (min-width:640px) and (min-aspect-ratio: 5/4) {
+    .wrap { flex-direction:row; }
+    a.card { flex:1; }
+  }
+  /* 隐私说明浮层 */
+  .mask { position:fixed; inset:0; background:rgba(5,8,13,.82); display:none;
+    align-items:center; justify-content:center; padding:24px; z-index:10; }
+  .mask.on { display:flex; }
+  .panel { max-width:560px; max-height:80vh; overflow:auto; border:1px solid var(--hair);
+    border-radius:18px; background:#0b1118; padding:26px 26px 20px; }
+  .panel h2 { font-size:18px; letter-spacing:.12em; margin:0 0 14px; }
+  .panel p { font-size:13px; color:var(--dim); line-height:1.8; margin:0 0 12px; }
+  .panel .close { margin-top:8px; display:inline-block; color:var(--sun); text-decoration:none; font-size:13px; }
 </style>
 </head>
 <body>
@@ -37,13 +52,32 @@
     </a>
   </div>
   <div class="tip">按系统返回键可回到本菜单</div>
-  <a class="tip" id="checkver" href="javascript:void(0)" style="display:none;margin-top:12px">检查更新</a>
+  <div class="links">
+    <a class="tip" id="checkver" href="javascript:void(0)" style="display:none">检查更新</a>
+    <a class="tip" id="privacy" href="javascript:void(0)">关于与隐私说明</a>
+  </div>
+
+  <div class="mask" id="mask">
+    <div class="panel">
+      <h2>关于与隐私说明</h2>
+      <p>本应用为本地离线小游戏，游戏资产全部打包在应用内，游玩过程不依赖联网；仅在检查更新时访问官方更新地址。</p>
+      <p>应用不注册账号，不收集、不上传个人信息，不接入统计、广告、支付或第三方账号 SDK。</p>
+      <p>安装权限用途：检查到新版本时，需要安装应用内下载的更新包。更新包来自官方更新地址，安装前会校验文件大小与 SHA-256 校验值，校验不一致不会安装。</p>
+      <p>若更新下载或安装失败，可选择重试；不更新也可继续使用当前版本。</p>
+      <a class="close" href="javascript:void(0)" id="closePrivacy">关闭</a>
+    </div>
+  </div>
+
   <script>
     if (window.coldsmoke && typeof coldsmoke.checkUpdate === 'function') {
       var el = document.getElementById('checkver');
       el.style.display = 'block';
       el.addEventListener('click', function () { coldsmoke.checkUpdate(); });
     }
+    var mask = document.getElementById('mask');
+    document.getElementById('privacy').addEventListener('click', function () { mask.classList.add('on'); });
+    document.getElementById('closePrivacy').addEventListener('click', function () { mask.classList.remove('on'); });
+    mask.addEventListener('click', function (e) { if (e.target === mask) mask.classList.remove('on'); });
   </script>
 </body>
 </html>

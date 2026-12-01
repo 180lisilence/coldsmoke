@@ -9,3 +9,9 @@ tools/__pycache__/
 
 *.log
 android-app/build-log.txt
+
+# 签名密钥与本地签名配置，禁止入库
+android-app/app/keystore/
+*.jks
+*.keystore
+keystore.properties

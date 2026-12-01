@@ -38,8 +38,12 @@ public class MainActivity extends Activity {
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
         ws.setDatabaseEnabled(true);
+        // 本地游戏资产走 file:///android_asset/；关闭 content:// 访问与跨文件域放行，
+        // 避免页面读取设备其他文件。
         ws.setAllowFileAccess(true);
-        ws.setAllowContentAccess(true);
+        ws.setAllowContentAccess(false);
+        ws.setAllowFileAccessFromFileURLs(false);
+        ws.setAllowUniversalAccessFromFileURLs(false);
         ws.setLoadWithOverviewMode(true);
         ws.setUseWideViewPort(true);
         ws.setMediaPlaybackRequiresUserGesture(false);
@@ -54,7 +58,19 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                view.loadUrl(url);
+                return intercept(url, view);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                return intercept(request.getUrl() == null ? "" : request.getUrl().toString(), view);
+            }
+
+            private boolean intercept(String url, WebView view) {
+                // 只允许加载本地打包资产；http/https/content 等外部导航一律拦截，不跳转。
+                if (url != null && url.startsWith("file:///android_asset/")) {
+                    view.loadUrl(url);
+                }
                 return true;
             }
         });
@@ -140,16 +156,34 @@ public class MainActivity extends Activity {
                     try {
                         checker.install(apk);
                     } catch (Exception e) {
-                        toast(R.string.install_fail);
+                        showRetryDialog(R.string.install_fail, e.getMessage(),
+                                () -> checker.install(apk));
                     }
                 });
             } catch (Exception e) {
                 main.post(() -> {
                     dismissProgress();
-                    toast(R.string.download_fail);
+                    // 下载/校验失败保留旧版本可用，弹窗给原因与重试，不强制退出。
+                    showRetryDialog(R.string.download_fail, e.getMessage(), () -> startDownload(info));
                 });
             }
         }).start();
+    }
+
+    /** 失败弹窗：可重试或取消；取消后停留在当前旧版本。 */
+    private void showRetryDialog(int titleRes, String reason, Runnable retry) {
+        String msg = reason == null || reason.trim().isEmpty()
+                ? getString(titleRes) : getString(titleRes) + "\n" + reason;
+        new AlertDialog.Builder(this)
+                .setTitle(titleRes)
+                .setMessage(msg)
+                .setCancelable(true)
+                .setPositiveButton(R.string.retry, (d, w) -> {
+                    d.dismiss();
+                    main.post(retry);
+                })
+                .setNegativeButton(R.string.cancel, (d, w) -> d.dismiss())
+                .show();
     }
 
     private void dismissProgress() {
