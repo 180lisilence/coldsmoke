@@ -6,3 +6,6 @@ dist/*.apk
 dist/*.png
 tools/__pycache__/
 *.pyc
+
+*.log
+android-app/build-log.txt
