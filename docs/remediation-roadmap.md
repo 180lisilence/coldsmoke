@@ -6,7 +6,7 @@
 
 | 项 | 现状 | 状态 | 说明 / 阻塞条件 |
 |---|---|---|---|
-| 正式签名 | 已生成独立 release keystore，build.gradle 走 release 签名；密钥与口令本地保存、已 gitignore | 已落地（待出包验证指纹） | **迁移注意**：此前 debug 签名安装的旧版与新签名包签名不一致，不能直接覆盖升级，需卸载后安装，或在更新说明里写明迁移方式 |
+| 正式签名 | 已生成独立 release keystore，build.gradle 走 release 签名；密钥与口令本地保存、已 gitignore；release 包 apksigner 校验通过 | 已落地（指纹见下） | 证书 DN `CN=ColdSmoke, OU=Dev, O=SnowChunk, L=Jiaozuo, ST=Henan, C=CN`；SHA-256 `3a4b5bc34c6506a84f4577e5139decfea722bd82254a9e6c6c3d7d3b541a9e1b`。**迁移注意**：此前 debug 签名安装的旧版与新签名包签名不一致，不能直接覆盖升级，需卸载后安装，或在更新说明里写明迁移方式 |
 | 更新全流程真机实测 | 代码含弹窗/下载/校验/安装/重试链路 | 未执行 | 需真机，按 `device-test-checklist.md` U1–U12 跑通 |
 | 清单与下载走 HTTPS | 当前 `BASE_URL` 为 HTTP + IP 直连，Manifest `usesCleartextTraffic=true` | 阻塞 | 需要绑定域名并签发证书；具备域名后切 HTTPS、关闭 cleartext。IP 直连无法申请可信证书 |
 | 隐私与权限说明 | 选择页已补「关于与隐私说明」：不采集信息、安装权限用途、包来源与 SHA-256 校验、失败可重试 | 已落地 | 公开分发前再按应用市场要求补正式隐私政策页/链接 |
