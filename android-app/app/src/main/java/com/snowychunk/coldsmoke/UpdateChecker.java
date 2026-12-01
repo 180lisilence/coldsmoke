@@ -50,6 +50,9 @@ public final class UpdateChecker {
         String body = httpGet(AppConfig.VERSION_URL, 12000, 15000);
         JSONObject root = new JSONObject(body);
         int remoteCode = root.optInt("versionCode", 0);
+        if (remoteCode <= 0) {
+            throw new IllegalStateException("版本清单 versionCode 不合法");
+        }
         if (remoteCode <= localVersionCode()) {
             return null;
         }
@@ -67,6 +70,21 @@ public final class UpdateChecker {
     public File download(UpdateInfo info, Progress progress) throws Exception {
         if (info.apk == null || info.apk.isEmpty()) {
             throw new IllegalStateException("version.json 缺少安装包文件名");
+        }
+        if (info.size <= 0) {
+            throw new IllegalStateException("版本清单缺少安装包大小，拒绝下载");
+        }
+        if (info.sha256 == null || info.sha256.length() != 64) {
+            throw new IllegalStateException("版本清单缺少有效 SHA-256，拒绝下载");
+        }
+        URL apkUrl = new URL(info.apkUrl());
+        String expectedHost = new URL(AppConfig.BASE_URL).getHost();
+        if (!expectedHost.equals(apkUrl.getHost())) {
+            throw new IllegalStateException("安装包地址域名不在白名单内，拒绝下载");
+        }
+        String proto = apkUrl.getProtocol();
+        if (!"http".equals(proto) && !"https".equals(proto)) {
+            throw new IllegalStateException("安装包协议不合法，拒绝下载");
         }
         File dir = ctx.getExternalFilesDir("updates");
         if (dir == null) {
