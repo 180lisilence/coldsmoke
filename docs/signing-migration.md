@@ -33,6 +33,6 @@
 
 ## 四、当前状态
 
-- 线上已发布版本 1.0 / 1.0.1 为 **debug 签名**。
-- 源码已切到 release 签名配置，正式签名构建包已在本地生成并通过 `apksigner verify`，**尚未作为新版本上线**。
-- 真机签名迁移验证（卸载重装、同签名覆盖）属待执行实机项，见 `device-test-checklist.md`。
+- 线上 1.0 / 1.0.1 为 **debug 签名**；1.0.2 / code3 起改为 **release 正式签名**（指纹见上），已上线站点、市场 inbox 与 GitHub Release。
+- 1.0.2 包已通过 `apksigner verify`，证书指纹与 release keystore 一致。
+- 真机签名迁移验证（旧 debug 版卸载重装、同签名后续覆盖）属待执行实机项，见 `device-test-checklist.md`；本次发版更新链路尚未经真机实测。
