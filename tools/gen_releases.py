@@ -41,7 +41,8 @@ def main():
                         for s in body.split("\n") if s.strip())
         if len(text) > 400:
             text = text[:396] + "…"
-        items.append({"tag": tag, "text": text})
+        date = (x.get("published_at") or "")[:10]
+        items.append({"tag": tag, "text": text, "date": date})
 
     out = {
         "items": items,

@@ -43,6 +43,7 @@ h2{font-size:24px;margin-bottom:8px}
 .rowlist .row{display:flex;justify-content:space-between;gap:16px;padding:16px 22px;border-top:1px solid var(--line);font-size:14px}
 .rowlist .row:first-child{border-top:0}
 .rowlist .row span:last-child{color:var(--sub);text-align:right;flex:1}
+.row-date{color:var(--sub);font-size:12px;margin-left:6px}
 footer{border-top:1px solid var(--line);padding:26px 0 46px;color:var(--sub);font-size:13px;text-align:center}
 @media (max-width:640px){
   .hero{padding:40px 0 28px}
@@ -77,7 +78,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 46px;color:var(--sub);fon
 
   <section id="features">
     <h2>内容</h2>
-    <div class="section-sub">两个版本均为本地单文件游戏，无在线资源依赖</div>
+    <div class="section-sub">两个版本均为本地单文件游戏，画面与声音代码实时生成；字体在线时增强，无网回退系统字体</div>
     <div class="grid">
       <div class="card"><h3>版本一</h3><p>2026snowfirst，代码实时生成的雪山滑行场景。</p></div>
       <div class="card"><h3>版本二</h3><p>2026snowsecond，同一座山的另一版表现。</p></div>
@@ -142,11 +143,18 @@ fetch('../version.json', {cache:'no-store'})
   var API = 'https://api.github.com/repos/180lisilence/coldsmoke/releases?per_page=30';
   var TPL = ['包名：', '签名：', '提交号'];
 
-  function row(tag, text) {
+  function row(tag, text, date) {
     var d = document.createElement('div');
     d.className = 'row';
     var a = document.createElement('span');
     a.textContent = tag;
+    if (date) {
+      var t = document.createElement('small');
+      t.className = 'row-date';
+      t.textContent = date;
+      a.appendChild(document.createTextNode(' '));
+      a.appendChild(t);
+    }
     var b = document.createElement('span');
     b.textContent = text;
     d.appendChild(a);
@@ -170,7 +178,8 @@ fetch('../version.json', {cache:'no-store'})
         var body = (rel.body || rel.text || '').trim();
         if (!tag) return;
         if (!body || isTemplate(body)) { archiveCount++; return; }
-        items.push({tag: tag, text: body.replace(/\s+/g, ' ')});
+        items.push({tag: tag, text: body.replace(/\s+/g, ' '),
+          date: (rel.published_at || '').slice(0, 10)});
       });
     } else {
       items = payload.items || [];
@@ -182,7 +191,7 @@ fetch('../version.json', {cache:'no-store'})
     items.forEach(function (it) {
       var text = it.text.replace(/\s+/g, ' ');
       if (text.length > 220) text = text.slice(0, 216) + '…';
-      list.appendChild(row(it.tag, text));
+      list.appendChild(row(it.tag, text, it.date));
     });
     if (archiveCount > 0) {
       list.appendChild(row('更早', '以下 ' + (archiveLatest ? archiveLatest + ' 及之前的 ' : '') +

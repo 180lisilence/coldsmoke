@@ -21,6 +21,9 @@
   a.card .d { font-size:13px; color:var(--dim); line-height:1.6; }
   .sun { color:var(--sun); }
   .tip { margin-top:26px; font-size:12px; color:var(--dim); letter-spacing:.08em; text-decoration:none; }
+  .ctrl { margin-top:18px; font-size:12px; color:var(--dim); line-height:1.7; text-align:center; max-width:560px; }
+  .glwarn { display:none; margin-top:14px; padding:10px 16px; border:1px solid rgba(255,208,138,.4);
+    border-radius:12px; color:var(--sun); font-size:12px; line-height:1.6; max-width:560px; text-align:center; }
   .links { display:flex; gap:22px; margin-top:12px; }
   /* 横屏宽屏：两个入口并排 */
   @media (min-width:640px) and (min-aspect-ratio: 5/4) {
@@ -44,13 +47,15 @@
   <div class="wrap">
     <a class="card" href="games/first.html">
       <div class="h"><span class="sun">●</span> 版本一</div>
-      <div class="d">2026snowfirst · 代码实时生成的雪山滑行</div>
+      <div class="d">2026snowfirst · 代码实时生成的雪山滑行，天色、天气与路段可在菜单中切换。</div>
     </a>
     <a class="card" href="games/second.html">
       <div class="h"><span class="sun">●</span> 版本二</div>
-      <div class="d">2026snowsecond · 同一座山的另一版表现</div>
+      <div class="d">2026snowsecond · 同一座山的另一版表现，可换山 seed 与视角。</div>
     </a>
   </div>
+  <div class="ctrl">操作：倾斜手机或按住屏幕左右拖动转弯；屏幕按钮换视角、加速、跳跃；M 静音，F 全屏。</div>
+  <div class="glwarn" id="glwarn">当前设备 WebGL2 不可用，游戏画面可能无法启动；可更换设备或更新系统 WebView 后再试。</div>
   <div class="tip">按系统返回键可回到本菜单</div>
   <div class="links">
     <a class="tip" id="checkver" href="javascript:void(0)" style="display:none">检查更新</a>
@@ -60,7 +65,7 @@
   <div class="mask" id="mask">
     <div class="panel">
       <h2>关于与隐私说明</h2>
-      <p>本应用为本地离线小游戏，游戏资产全部打包在应用内，游玩过程不依赖联网；仅在检查更新时访问官方更新地址。</p>
+      <p>本应用为本地小游戏，画面与声音由代码实时生成，游玩资源打包在应用内；仅在检查更新时访问官方更新地址，字体在无网时回退系统字体。</p>
       <p>应用不注册账号，不收集、不上传个人信息，不接入统计、广告、支付或第三方账号 SDK。</p>
       <p>安装权限用途：检查到新版本时，需要安装应用内下载的更新包。更新包来自官方更新地址，安装前会校验文件大小与 SHA-256 校验值，校验不一致不会安装。</p>
       <p>若更新下载或安装失败，可选择重试；不更新也可继续使用当前版本。</p>
@@ -69,6 +74,13 @@
   </div>
 
   <script>
+    // WebGL2 能力预检：不可用时在选择页给出提示，避免进入游戏后白屏。
+    (function () {
+      var c = document.createElement('canvas');
+      var gl2 = !!(c.getContext('webgl2') || c.getContext('experimental-webgl2'));
+      if (!gl2) { document.getElementById('glwarn').style.display = 'block'; }
+    })();
+
     if (window.coldsmoke && typeof coldsmoke.checkUpdate === 'function') {
       var el = document.getElementById('checkver');
       el.style.display = 'block';

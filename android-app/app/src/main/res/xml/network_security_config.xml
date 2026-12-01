@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- 仅放行自有更新服务器的明文 HTTP；其余域名默认禁止明文，切 HTTPS 后可移除该段。 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">206.187.214.190</domain>
+    </domain-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>
