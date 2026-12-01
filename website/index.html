@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>雪迹 Cold Smoke · 雪山滑行小游戏</title>
+<meta name="description" content="雪迹 Cold Smoke 是一款 WebGL 雪山滑行小游戏，内置两个版本，安卓壳直接运行本地资产。">
+<style>
+:root{
+  --bg:#05080d; --card:#10151c; --line:#222a33; --text:#f4f7fb; --sub:rgba(244,247,251,.66);
+  --brand:#7ea6ff; --sun:#ffd08a; --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header{padding:22px 0;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:19px;letter-spacing:.5px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#3b7bff,#12b7f5);
+  display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800}
+nav{display:flex;gap:22px;font-size:14px;color:var(--sub)}
+nav a:hover{color:var(--text)}
+.hero{padding:64px 0 40px;text-align:center}
+.hero h1{font-size:40px;line-height:1.25;letter-spacing:-.5px;margin-bottom:18px}
+.hero h1 span{background:linear-gradient(100deg,#7ea6ff,#12b7f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--sub);font-size:16px;max-width:620px;margin:0 auto 30px}
+.cta{display:inline-flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:12px;
+  background:linear-gradient(135deg,#3b7bff,#2f6ef0);color:#fff;font-weight:600;font-size:15px;
+  box-shadow:0 8px 24px rgba(59,123,255,.28)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}
+.meta{color:var(--sub);font-size:13px;margin-top:14px}
+section{padding:56px 0}
+h2{font-size:24px;margin-bottom:8px}
+.section-sub{color:var(--sub);font-size:14px;margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.card h3{font-size:15px;margin-bottom:8px}
+.card p{color:var(--sub);font-size:13.5px}
+.changelog{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.rowlist .row{display:flex;justify-content:space-between;gap:16px;padding:16px 22px;border-top:1px solid var(--line);font-size:14px}
+.rowlist .row:first-child{border-top:0}
+.rowlist .row span:last-child{color:var(--sub);text-align:right;flex:1}
+footer{border-top:1px solid var(--line);padding:26px 0 46px;color:var(--sub);font-size:13px;text-align:center}
+@media (max-width:640px){
+  .hero{padding:40px 0 28px}
+  .hero h1{font-size:29px}
+  nav{display:none}
+  .rowlist .row{flex-direction:column;gap:4px;text-align:left}
+  .rowlist .row span:last-child{text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">雪</div>雪迹 Cold Smoke</div>
+    <nav>
+      <a href="#features">内容</a>
+      <a href="#download">下载</a>
+      <a href="#changelog">更新记录</a>
+      <a href="https://github.com/180lisilence/coldsmoke" target="_blank" rel="noopener">源码</a>
+    </nav>
+  </header>
+
+  <main class="hero">
+    <h1>雪山之上，<br><span>两版滑行表现</span></h1>
+    <p>雪迹 Cold Smoke 是一款 WebGL 雪山滑行小游戏，两个版本打包在安卓壳内，离线可玩，启动即进选择页。</p>
+    <div class="cta">
+      <a class="btn" id="dl" href="#">下载 Android 版</a>
+      <a class="btn ghost" href="#features">看看内容</a>
+    </div>
+    <div class="meta" id="verline">正在读取版本信息…</div>
+  </main>
+
+  <section id="features">
+    <h2>内容</h2>
+    <div class="section-sub">两个版本均为本地单文件游戏，无在线资源依赖</div>
+    <div class="grid">
+      <div class="card"><h3>版本一</h3><p>2026snowfirst，代码实时生成的雪山滑行场景。</p></div>
+      <div class="card"><h3>版本二</h3><p>2026snowsecond，同一座山的另一版表现。</p></div>
+      <div class="card"><h3>离线运行</h3><p>游戏资产随安装包下发，进入选择页后不依赖网络加载资源。</p></div>
+    </div>
+  </section>
+
+  <section id="download">
+    <h2>下载</h2>
+    <div class="section-sub">Android 7.0 及以上（minSdk 24）</div>
+    <div class="grid">
+      <div class="card">
+        <h3>直下安装包</h3>
+        <p>原始 APK，用浏览器或文件管理器安装。签名固定，可直接覆盖升级。</p>
+        <div class="meta" id="verline2"></div>
+      </div>
+      <div class="card">
+        <h3>用应用市场更新</h3>
+        <p>装了自建应用市场后，可以在里面一键检测并更新全部自研应用。</p>
+        <div class="meta">编号 6 · com.snowychunk.coldsmoke</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="changelog">
+    <h2>更新记录</h2>
+    <div class="section-sub">自动取源码仓库的 Release 说明，无说明的归档版本折叠展示</div>
+    <div class="changelog rowlist" id="cl-list">
+      <div class="row" id="cl-loading"><span>加载中</span><span>正在读取更新记录…</span></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    雪迹 Cold Smoke &nbsp;|&nbsp;
+    <a href="https://github.com/180lisilence/coldsmoke" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</footer>
+
+<script>
+/* 版本信息：只从 version.json 读取，页面不写死版本号 */
+fetch('../version.json', {cache:'no-store'})
+  .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+  .then(function (v) {
+    var a = document.getElementById('dl');
+    a.href = '../' + v.apk;
+    a.textContent = '下载 Android 版 v' + v.versionName;
+    document.getElementById('verline').textContent =
+      '当前版本 v' + v.versionName + ' · versionCode ' + v.versionCode + ' · ' +
+      (v.size ? (v.size / 1024 / 1024).toFixed(1) + ' MB' : '');
+    document.getElementById('verline2').textContent =
+      'v' + v.versionName + ' · ' + (v.sha256 ? v.sha256.slice(0, 12) + '…' : '');
+  })
+  .catch(function () {
+    document.getElementById('verline').textContent = '版本信息读取失败，可直接下载最新安装包';
+  });
+
+/* 更新记录：数据驱动，只展示有真实更新说明的版本，归档版本折叠成一行 */
+(function () {
+  var list = document.getElementById('cl-list');
+  var API = 'https://api.github.com/repos/180lisilence/coldsmoke/releases?per_page=30';
+  var TPL = ['包名：', '签名：', '提交号'];
+
+  function row(tag, text) {
+    var d = document.createElement('div');
+    d.className = 'row';
+    var a = document.createElement('span');
+    a.textContent = tag;
+    var b = document.createElement('span');
+    b.textContent = text;
+    d.appendChild(a);
+    d.appendChild(b);
+    return d;
+  }
+
+  function isTemplate(body) {
+    for (var i = 0; i < TPL.length; i++) {
+      if (body.indexOf(TPL[i]) >= 0) return true;
+    }
+    return false;
+  }
+
+  function render(payload) {
+    var items, archiveCount, archiveLatest;
+    if (Array.isArray(payload)) {
+      items = []; archiveCount = 0;
+      payload.forEach(function (rel) {
+        var tag = (rel.tag_name || rel.tag || '').replace(/^v/, '');
+        var body = (rel.body || rel.text || '').trim();
+        if (!tag) return;
+        if (!body || isTemplate(body)) { archiveCount++; return; }
+        items.push({tag: tag, text: body.replace(/\s+/g, ' ')});
+      });
+    } else {
+      items = payload.items || [];
+      archiveCount = payload.archiveCount || 0;
+      archiveLatest = payload.archiveLatest || '';
+    }
+    if (!items.length && archiveCount === 0) throw new Error('no rows');
+    list.innerHTML = '';
+    items.forEach(function (it) {
+      var text = it.text.replace(/\s+/g, ' ');
+      if (text.length > 220) text = text.slice(0, 216) + '…';
+      list.appendChild(row(it.tag, text));
+    });
+    if (archiveCount > 0) {
+      list.appendChild(row('更早', '以下 ' + (archiveLatest ? archiveLatest + ' 及之前的 ' : '') +
+        archiveCount + ' 个版本为归档安装包，没有单独的更新说明'));
+    }
+  }
+
+  fetch('../releases.json', {cache: 'no-store'})
+    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(render)
+    .catch(function () {
+      fetch(API, {cache: 'no-store'})
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .then(render)
+        .catch(function () {
+          list.innerHTML = '<div class="row"><span>提示</span><span>更新记录暂时读取失败，' +
+            '完整版本列表见源码仓库 Releases</span></div>';
+        });
+    });
+})();
+</script>
+</body>
+</html>
