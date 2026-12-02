@@ -23,6 +23,7 @@ public class MainActivity extends Activity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private UpdateChecker checker;
     private AlertDialog progressDialog;
+    private boolean exitAskShowing = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -87,8 +88,34 @@ public class MainActivity extends Activity {
         enterImmersive();
         web.loadUrl("file:///android_asset/index.html");
 
+        // 进入应用先给一次收尾公告
+        main.postDelayed(this::showWrapUpNotice, 600);
+
         // 启动后静默自检一次；失败不打扰用户。
         main.postDelayed(() -> checkUpdate(false), 900);
+    }
+
+    private String versionName() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** 收尾公告：本版本是最后一个版本。 */
+    private void showWrapUpNotice() {
+        if (isFinishing()) return;
+        String ver = versionName();
+        String head = ver.isEmpty() ? "这个项目到此为止，这是最后一个版本。" : "这个项目到此为止，" + ver + " 是最后一个版本。";
+        new AlertDialog.Builder(this)
+                .setTitle("雪迹已收尾")
+                .setMessage(head + "\n\n"
+                        + "之后不会再加新功能，也不会再推送更新；两座山都可以照常滑，选择页里的入口都保留着。\n\n"
+                        + "谢谢你陪它滑到最后。")
+                .setPositiveButton("知道了", null)
+                .setCancelable(true)
+                .show();
     }
 
     /** 供选择页 JS 调用的手动检查入口。 */
@@ -220,9 +247,30 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (web != null && web.canGoBack()) {
             web.goBack();
-        } else {
-            super.onBackPressed();
+            return;
         }
+        // 已在选择页：先给一次确认，避免误触直接把应用结束掉
+        showExitDialog();
+    }
+
+    private void showExitDialog() {
+        if (exitAskShowing) return;
+        exitAskShowing = true;
+
+        String ver = versionName();
+
+        AlertDialog d = new AlertDialog.Builder(this)
+                .setTitle("结束雪迹")
+                .setMessage("要离开这座山了吗？再次打开会回到选择页。" +
+                        (ver.isEmpty() ? "" : "\n\n版本 " + ver))
+                .setPositiveButton("结束", (dialog, which) -> {
+                    exitAskShowing = false;
+                    finish();
+                })
+                .setNegativeButton("继续滑", (dialog, which) -> exitAskShowing = false)
+                .setOnCancelListener(dialog -> exitAskShowing = false)
+                .create();
+        d.show();
     }
 
     @Override
