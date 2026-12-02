@@ -39,11 +39,17 @@
   .mask { position:fixed; inset:0; background:rgba(5,8,13,.82); display:none;
     align-items:center; justify-content:center; padding:24px; z-index:10; }
   .mask.on { display:flex; }
-  .panel { max-width:560px; max-height:80vh; overflow:auto; border:1px solid var(--hair);
-    border-radius:18px; background:#0b1118; padding:26px 26px 20px; }
-  .panel h2 { font-size:18px; letter-spacing:.12em; margin:0 0 14px; }
-  .panel p { font-size:13px; color:var(--dim); line-height:1.8; margin:0 0 12px; }
-  .panel .close { margin-top:8px; display:inline-block; color:var(--sun); text-decoration:none; font-size:13px; }
+  .panel { display:flex; flex-direction:column; width:100%; max-width:560px; max-height:84vh;
+    border:1px solid var(--hair); border-radius:18px; background:#0b1118; overflow:hidden; }
+  .panel .head { display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:16px 22px 10px; border-bottom:1px solid rgba(244,247,251,.10); }
+  .panel h2 { font-size:17px; letter-spacing:.12em; margin:0; }
+  .panel .body { overflow:auto; padding:12px 22px 2px; }
+  .panel p { font-size:13px; color:var(--dim); line-height:1.7; margin:0 0 10px; }
+  .panel .foot { display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:10px 22px 12px; border-top:1px solid rgba(244,247,251,.10); }
+  .panel .close { color:var(--sun); text-decoration:none; font-size:13px; }
+  .panel .x { color:var(--dim); text-decoration:none; font-size:13px; padding:2px 6px; }
 </style>
 </head>
 <body>
@@ -72,13 +78,21 @@
 
   <div class="mask" id="mask">
     <div class="panel">
-      <h2>关于与隐私说明</h2>
-      <p>本应用为本地小游戏，画面与声音由代码实时生成，游玩资源打包在应用内；仅在检查更新时访问官方更新地址，字体在无网时回退系统字体。</p>
-      <p>应用不注册账号，不收集、不上传个人信息，不接入统计、广告、支付或第三方账号 SDK。</p>
-      <p>安装权限用途：检查到新版本时，需要安装应用内下载的更新包。更新包来自官方更新地址，安装前会校验文件大小与 SHA-256 校验值，校验不一致不会安装。</p>
-      <p>若更新下载或安装失败，可选择重试；不更新也可继续使用当前版本。</p>
-      <p><a class="close" href="privacy.html" style="display:inline-block">查看完整隐私政策 →</a></p>
-      <a class="close" href="javascript:void(0)" id="closePrivacy">关闭</a>
+      <div class="head">
+        <h2>关于与隐私说明</h2>
+        <a class="x" href="javascript:void(0)" id="closePrivacy">关闭</a>
+      </div>
+      <div class="body">
+        <p>本应用为本地小游戏，画面与声音由代码实时生成，游玩资源打包在应用内；仅在检查更新时访问官方更新地址，字体在无网时回退系统字体。</p>
+        <p>应用不注册账号，不收集、不上传个人信息，不接入统计、广告、支付或第三方账号 SDK。</p>
+        <p>安装权限用途：检查到新版本时，需要安装应用内下载的更新包。更新包来自官方更新地址，安装前会校验文件大小与 SHA-256 校验值，校验不一致不会安装。</p>
+        <p>若更新下载或安装失败，可选择重试；不更新也可继续使用当前版本。</p>
+        <p>网络状态权限：仅用于判断当前是否联网，以决定是否检查更新或加载在线字体；不读取网络身份或通信内容。</p>
+      </div>
+      <div class="foot">
+        <a class="close" href="privacy.html">查看完整隐私政策 →</a>
+        <a class="close" href="javascript:void(0)" id="closePrivacy2">知道了</a>
+      </div>
     </div>
   </div>
 
@@ -98,6 +112,7 @@
     var mask = document.getElementById('mask');
     document.getElementById('privacy').addEventListener('click', function () { mask.classList.add('on'); });
     document.getElementById('closePrivacy').addEventListener('click', function () { mask.classList.remove('on'); });
+    document.getElementById('closePrivacy2').addEventListener('click', function () { mask.classList.remove('on'); });
     mask.addEventListener('click', function (e) { if (e.target === mask) mask.classList.remove('on'); });
   </script>
 </body>
