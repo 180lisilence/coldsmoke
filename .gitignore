@@ -15,3 +15,6 @@ android-app/app/keystore/
 *.jks
 *.keystore
 keystore.properties
+screenshots/preview-*
+screenshots/crop-*
+screenshots/sf-latency*
