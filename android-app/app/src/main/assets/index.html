@@ -9,26 +9,31 @@
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { height:100%; margin:0; background:var(--ink); color:var(--snow); overflow:hidden;
     font-family:"Jost","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif; }
-  body { display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); }
-  .title { font-size:30px; letter-spacing:.18em; margin:0 0 6px; }
-  .sub { font-size:13px; color:var(--dim); letter-spacing:.12em; margin-bottom:32px; }
-  .wrap { width:100%; max-width:680px; display:flex; flex-direction:column; gap:18px; }
+  /* 横屏主布局：左侧标题区，右侧版本卡片上下排列 */
+  body { display:flex; flex-direction:row; align-items:center; justify-content:center;
+    gap:clamp(32px, 7vw, 96px);
+    padding:max(24px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left)); }
+  .hero { display:flex; flex-direction:column; flex:0 1 auto; max-width:320px; }
+  .title { font-size:40px; letter-spacing:.2em; margin:0 0 10px; }
+  .sub { font-size:12px; color:var(--dim); letter-spacing:.14em; margin-bottom:22px; }
+  .wrap { display:flex; flex-direction:column; gap:16px; flex:0 1 520px; width:100%; max-width:520px; }
   a.card { display:block; text-decoration:none; color:var(--snow); border:1px solid var(--hair);
-    border-radius:18px; padding:26px 24px; background:rgba(244,247,251,.04); }
+    border-radius:18px; padding:24px 26px; background:rgba(244,247,251,.04); }
   a.card:active { background:rgba(244,247,251,.10); }
-  a.card .h { font-size:20px; letter-spacing:.1em; margin-bottom:8px; }
+  a.card .h { font-size:19px; letter-spacing:.1em; margin-bottom:8px; }
   a.card .d { font-size:13px; color:var(--dim); line-height:1.6; }
   .sun { color:var(--sun); }
-  .tip { margin-top:26px; font-size:12px; color:var(--dim); letter-spacing:.08em; text-decoration:none; }
-  .ctrl { margin-top:18px; font-size:12px; color:var(--dim); line-height:1.7; text-align:center; max-width:560px; }
-  .glwarn { display:none; margin-top:14px; padding:10px 16px; border:1px solid rgba(255,208,138,.4);
-    border-radius:12px; color:var(--sun); font-size:12px; line-height:1.6; max-width:560px; text-align:center; }
-  .links { display:flex; gap:22px; margin-top:12px; }
-  /* 横屏宽屏：两个入口并排 */
-  @media (min-width:640px) and (min-aspect-ratio: 5/4) {
-    .wrap { flex-direction:row; }
-    a.card { flex:1; }
+  .tip { margin-top:16px; font-size:12px; color:var(--dim); letter-spacing:.06em; text-decoration:none; align-self:flex-start; }
+  .ctrl { font-size:12px; color:var(--dim); line-height:1.8; }
+  .glwarn { display:none; margin-top:14px; padding:10px 14px; border:1px solid rgba(255,208,138,.4);
+    border-radius:12px; color:var(--sun); font-size:12px; line-height:1.6; }
+  .links { display:flex; gap:22px; margin-top:14px; }
+  .links .tip { margin-top:0; }
+  /* 竖屏 / 窄屏回退：改为上下堆叠 */
+  @media (max-aspect-ratio: 1/1), (max-width: 620px) {
+    body { flex-direction:column; gap:26px; }
+    .hero { max-width:560px; width:100%; }
+    .wrap { max-width:560px; }
   }
   /* 隐私说明浮层 */
   .mask { position:fixed; inset:0; background:rgba(5,8,13,.82); display:none;
@@ -42,8 +47,18 @@
 </style>
 </head>
 <body>
-  <h1 class="title">雪迹</h1>
-  <div class="sub">COLD SMOKE · 选择版本开始</div>
+  <div class="hero">
+    <h1 class="title">雪迹</h1>
+    <div class="sub">COLD SMOKE · 选择版本开始</div>
+    <div class="ctrl">操作：倾斜手机或按住屏幕左右拖动转弯；屏幕按钮换视角、加速、跳跃；M 静音，F 全屏。首次触摸屏幕后声音解锁。</div>
+    <div class="tip">按系统返回键可回到本菜单</div>
+    <div class="glwarn" id="glwarn">当前设备 WebGL2 不可用，游戏画面可能无法启动；可更换设备或更新系统 WebView 后再试。</div>
+    <div class="links">
+      <a class="tip" id="checkver" href="javascript:void(0)" style="display:none">检查更新</a>
+      <a class="tip" id="privacy" href="javascript:void(0)">关于与隐私说明</a>
+    </div>
+  </div>
+
   <div class="wrap">
     <a class="card" href="games/first.html">
       <div class="h"><span class="sun">●</span> 版本一</div>
@@ -53,13 +68,6 @@
       <div class="h"><span class="sun">●</span> 版本二</div>
       <div class="d">2026snowsecond · 同一座山的另一版表现，可换山 seed 与视角。</div>
     </a>
-  </div>
-  <div class="ctrl">操作：倾斜手机或按住屏幕左右拖动转弯；屏幕按钮换视角、加速、跳跃；M 静音，F 全屏。首次触摸屏幕后声音解锁。</div>
-  <div class="glwarn" id="glwarn">当前设备 WebGL2 不可用，游戏画面可能无法启动；可更换设备或更新系统 WebView 后再试。</div>
-  <div class="tip">按系统返回键可回到本菜单</div>
-  <div class="links">
-    <a class="tip" id="checkver" href="javascript:void(0)" style="display:none">检查更新</a>
-    <a class="tip" id="privacy" href="javascript:void(0)">关于与隐私说明</a>
   </div>
 
   <div class="mask" id="mask">
