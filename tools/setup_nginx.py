@@ -4,10 +4,17 @@
 做三件事：备份原配置 -> 插入 location 块（已存在则跳过）-> nginx -t 通过后 reload；
 校验失败自动回滚备份。
 """
+import os
 import time
 import paramiko
 
-HOST, USER, PWD = "206.187.214.190", "root", "LIli186137lc"
+# 凭据从环境变量读取，脚本内不写死主机与口令：
+#   COLD_SSH_HOST / COLD_SSH_USER / MARKET_KEY(或 COLD_SSH_KEY) / COLD_SSH_PWD，
+#   口径与 ssh_probe.py、release.py 一致；私钥优先，口令兜底。
+HOST = os.environ.get("COLD_SSH_HOST", "59.110.105.227")
+USER = os.environ.get("COLD_SSH_USER", "root")
+KEY = os.environ.get("MARKET_KEY", os.environ.get("COLD_SSH_KEY", os.path.expanduser(r"~\.ssh\yun.pem")))
+PWD = os.environ.get("COLD_SSH_PWD", "")
 CONF = "/www/server/panel/vhost/nginx/blog2.1.conf"
 MARK = "location ^~ /coldsmoke/"
 
@@ -37,10 +44,22 @@ BLOCK = """
 ANCHOR = "    location / {"
 
 
-def main():
+def connect():
     c = paramiko.SSHClient()
     c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    c.connect(HOST, 22, USER, PWD, timeout=20)
+    kw = {"username": USER, "timeout": 20}
+    if KEY and os.path.isfile(KEY):
+        kw["key_filename"] = KEY
+    elif PWD:
+        kw["password"] = PWD
+    else:
+        raise SystemExit("缺少 SSH 凭据：设置 MARKET_KEY/COLD_SSH_KEY 私钥路径，或 COLD_SSH_PWD 口令")
+    c.connect(HOST, 22, **kw)
+    return c
+
+
+def main():
+    c = connect()
     sftp = c.open_sftp()
 
     with sftp.open(CONF, "r") as f:
