@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <!-- 仅放行自有更新服务器的明文 HTTP；其余域名默认禁止明文。
-         待更新服务器绑定域名并签发可信证书后：将 AppConfig.BASE_URL 切到 https 域名，
-         并删除下面整个 domain-config 段（base-config 保持 cleartextTrafficPermitted="false"）。 -->
+         服务端域名 lizyi.asia 与证书已就绪；下次新构建把 AppConfig.BASE_URL 切到
+         https 域名后，删除下面整个 domain-config 段（base-config 保持 cleartextTrafficPermitted="false"）。 -->
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">206.187.214.190</domain>
     </domain-config>

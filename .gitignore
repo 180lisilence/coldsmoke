@@ -2,7 +2,7 @@ android-app/.gradle/
 android-app/app/build/
 android-app/build/
 android-app/local.properties
-dist/*.apk
+dist/**/*.apk
 dist/*.png
 tools/__pycache__/
 *.pyc
@@ -18,3 +18,6 @@ keystore.properties
 screenshots/preview-*
 screenshots/crop-*
 screenshots/sf-latency*
+
+# 服务器清单/注册表本机备份（含共享市场注册表，不入库）
+docs/server-archive/

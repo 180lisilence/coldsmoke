@@ -36,12 +36,12 @@
 
 | 编号 | 备份项 | 来源 | 留存位置 | 状态 |
 |---|---|---|---|---|
-| B1 | 版本清单 `version.json` | 服务器 `/www/wwwroot/coldsmoke/` | 本机 + 仓库归档目录 | 未执行 |
-| B2 | 历史归档 `versions.json`、`releases.json` | 服务器站点目录 | 本机 + 仓库归档目录 | 未执行 |
-| B3 | 官网静态页全部文件 | 服务器站点目录 `website/` | 本机（仓库 `website/` 已有源码） | 未执行 |
-| B4 | 市场投递清单与注册表 | `updater/inbox/` 目录列表、`apps.json` | 本机归档 | 未执行 |
+| B1 | 版本清单 `version.json` | 服务器 `/www/wwwroot/coldsmoke/` | 本机 `docs/server-archive/2026-12-03/` | 已执行（2026-12-03 拉取，JSON 可解析） |
+| B2 | 历史归档 `versions.json`、`releases.json` | 服务器站点目录 | 本机 `docs/server-archive/2026-12-03/` | 已执行（2026-12-03 拉取，JSON 可解析） |
+| B3 | 官网静态页全部文件 | 服务器站点目录 `website/` | 本机（仓库 `website/` 已有源码） | 已核对：`official/` 由仓库 `website/index.html`、`privacy.html` 经 `step_web` 上传，源码在库 |
+| B4 | 市场投递清单与注册表 | `updater/inbox/` 目录列表、`apps.json` | 本机 `docs/server-archive/2026-12-03/` | 已执行（2026-12-03 拉取 `apps.json` 与 inbox 清单；含共享市场数据，已 gitignore 不入库） |
 | B5 | 各版本产物校验值清单 | GitHub Release + 服务器清单交叉核对 | 本文第六节留存表 | 已核实（2026-12-03：1.0/1.0.1 取自 GitHub Release，1.0.2/1.0.3/1.0.4/1.1.0 取自本机 dist，6 个包大小与 SHA-256 全部与 `versions.json` 一致） |
-| B6 | 签名密钥异地副本 | 本机 `keyroom` | 本机之外的第二介质（云端 / 离线盘 / 另一台设备） | 未执行（当前仅本机一份） |
+| B6 | 签名密钥异地副本 | 本机 `android-app/app/keystore/` | 本机之外的第二介质（云端 / 离线盘 / 另一台设备） | 未执行（当前仅本机一份；缺第二介质，见 `signing-migration.md` 第三节） |
 
 备份完成后应校验：归档 JSON 可解析、APK 大小与 SHA-256 与清单一致、官网静态页可在本地打开。
 
@@ -96,10 +96,10 @@
 
 | 编号 | 建议 | 目的 | 现状 |
 |---|---|---|---|
-| L1 | 绑定独立域名，客户端配置域名而非 IP | 以后换服务器只改 DNS 解析，不动安装包；为 HTTPS 证书申请提供前提 | 阻塞于域名与证书；当前为 IP 直连 HTTP |
+| L1 | 客户端配置域名而非 IP | 以后换服务器只改 DNS 解析，不动安装包；走 HTTPS | 服务端域名 `lizyi.asia` 与 LE 证书已就绪（443 实测 200）；待新构建把 `AppConfig.BASE_URL` 从 IP 切到域名 TLS，见 `ip-http-compatibility.md` |
 | L2 | 版本地址做配置化/可降级，避免硬编码单一主机 | 服务器不可用时具备切换与回退能力 | 当前 `AppConfig` 写死 IP |
-| L3 | 签名密钥做异地第二介质备份 | 服务器与本机同时故障时仍能给同一包名签发升级包 | 仅本机 `keyroom` 一份 |
-| L4 | 每次发版自动归档产物校验值到仓库 | 脱离服务器也能核对包完整性 | 链路在 `versions.json` / `gen_releases.py`，需定期导出留存 |
+| L3 | 签名密钥做异地第二介质备份 | 服务器与本机同时故障时仍能给同一包名签发升级包 | 仅本机 `android-app/app/keystore/` 一份；2026-12-03 已本地核对指纹完整，异地副本仍缺第二介质 |
+| L4 | 定期导出清单与校验值脱离服务器留存 | 脱离服务器也能核对包完整性 | 链路在 `versions.json` / `gen_releases.py`；2026-12-03 已把 `version.json`/`versions.json`/`releases.json`/`apps.json`/inbox 清单备份到本机 `docs/server-archive/`（gitignore，不入库） |
 
 ## 八、复核记录
 

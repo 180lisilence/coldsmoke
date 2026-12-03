@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 正式签名 | 已生成独立 release keystore，build.gradle 走 release 签名；密钥与口令本地保存、已 gitignore；release 包 apksigner 校验通过 | 已落地（指纹见下） | 证书 DN `CN=ColdSmoke, OU=Dev, O=SnowChunk, L=Jiaozuo, ST=Henan, C=CN`；SHA-256 `3a4b5bc34c6506a84f4577e5139decfea722bd82254a9e6c6c3d7d3b541a9e1b`。**迁移注意**：此前 debug 签名安装的旧版与新签名包签名不一致，不能直接覆盖升级，需卸载后安装，或在更新说明里写明迁移方式 |
 | 更新全流程真机实测 | 代码含弹窗/下载/校验/安装/重试链路 | 未执行 | 需真机，按 `device-test-checklist.md` U1–U12 跑通 |
-| 清单与下载走 HTTPS | 部分落地 | 已移除全局 `usesCleartextTraffic=true`，改用 `network_security_config.xml`，仅放行自有更新服务器 IP 的明文，其余域名默认禁明文；HTTPS 仍阻塞：需绑定域名并签发证书，IP 直连无法申请可信证书。具备域名后切 HTTPS 并移除该明文域 |
+| 清单与下载走 HTTPS | 部分落地 | 已移除全局 `usesCleartextTraffic=true`，改用 `network_security_config.xml`，仅放行自有更新服务器 IP 的明文，其余域名默认禁明文。服务端域名 `lizyi.asia` 与 LE 证书已存在，443 已在服务 `/coldsmoke/`（2026-12-03 实测 200）；客户端仍写死 IP 明文，切 TLS 需要一次新构建改 `AppConfig.BASE_URL` 并移除 IP 明文放行段，见 `ip-http-compatibility.md` 第五节 |
 | 隐私与权限说明 | 选择页有「关于与隐私说明」浮层；另建独立隐私政策页 `assets/privacy.html` 与官网 `privacy.html`，说明不采集信息、安装权限用途、更新校验、在线字体渐进增强；官网 footer 挂隐私政策链接 | 已落地 | 公开分发前按目标市场条款再复核文案 |
 
 ## P1 下一阶段解决

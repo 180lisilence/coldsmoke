@@ -8,7 +8,11 @@ public final class AppConfig {
 
     private AppConfig() {}
 
-    /** 更新服务器主机。绑定域名并签发证书后，把此处替换为域名。 */
+    /**
+     * 更新服务器主机。服务端域名 lizyi.asia 与可信证书已就绪（443 实测可用）；
+     * 切 HTTPS 时把 HOST 改为域名、BASE_URL 协议改 https，需随一次新构建下发，
+     * 旧包内仍写死本 IP，见 docs/ip-http-compatibility.md。
+     */
     public static final String HOST = "206.187.214.190";
 
     /**
