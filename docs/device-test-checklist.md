@@ -80,3 +80,24 @@
 
 - U1–U12 更新链路（需服务端置高版本 / 断网 / 改 size 与 sha256 / 关安装权限配合）
 - 长时间发热与电量曲线（本轮仅记录电池温度 34.4 ℃）
+
+## 七、U1–U12 代码依据（离线走查，2026-12-03；结果仍以真机为准）
+
+下表把每个用例映射到 `UpdateChecker.java` / `MainActivity.java` 的强制路径，供真机执行时对照；未真机跑过的用例结果仍为「未执行」，不得据此判 PASS。
+
+| 编号 | 代码路径 | 预期分支（静态走查） |
+|---|---|---|
+| U1 | `check()` `remoteCode > localVersionCode()` → `showUpdateDialog` | 弹窗提示新版本与说明 |
+| U2 | `check()` `remoteCode <= localVersionCode()` 返回 null；非手动不提示 | 不弹窗、不打扰 |
+| U3 | `checkUpdate(true)`，`info==null` → `toast(check_latest)` | Toast「已是最新版本」 |
+| U4 | 手动 + `info!=null` → `showUpdateDialog` | 弹出更新弹窗 |
+| U5 | `download()` 循环内 `progress.onProgress(read*100/total)` | 进度条推进到 100% |
+| U6 | `httpGet`/`download` 抛异常 → `showRetryDialog(download_fail)` | 失败弹窗给原因与重试；旧版仍可玩 |
+| U7 | `read != info.size` 抛「大小不符」；`finally` 删除 `.part` | 不安装，临时文件清理 |
+| U8 | 摘要与 `info.sha256` 不等抛「sha256 不一致」；`finally` 清理 `.part` | 不安装 |
+| U9 | `install()` `startActivity` 抛异常 → `showRetryDialog(install_fail, 重试 install)` | 权限引导或失败提示，不崩溃 |
+| U10 | `install()` 经 `ColdSmokeProvider` 授只读 URI，`ACTION_VIEW` 拉起安装器 | 确认后版本升级，入口正常 |
+| U11 | 任一失败弹窗「取消」→ 关闭弹窗，不 `finish()` | 停留旧版，可继续游玩 |
+| U12 | 更新弹窗「稍后」`dismiss`；失败弹窗「取消」`dismiss` | 留在选择页 |
+
+已知静态残留风险（见 `static-audit-2026-12-03.md` 第三节）：跟随重定向未二次校验主机；Provider 路径未做 canonical 规范化断言。真机 U6–U10 顺带观察是否有跳转后非白名单主机。
