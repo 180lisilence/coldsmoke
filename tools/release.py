@@ -30,9 +30,9 @@ APP_DISPLAY_NAME = "雪迹 Cold Smoke"
 PKG = "com.snowychunk.coldsmoke"
 APP_NO = 6
 REPO = "180lisilence/coldsmoke"
-HOST = "206.187.214.190"
+HOST = "59.110.105.227"
 SSH_USER = "root"
-SSH_PWD = "LIli186137lc"
+SSH_KEY = os.environ.get("MARKET_KEY", r"C:\Users\Administrator\.ssh\yun.pem")
 SITE_DIR = "/www/wwwroot/coldsmoke"
 INBOX_DIR = "/www/wwwroot/updater/inbox"
 TOKEN_ENV = r"E:\workaddress\github-token.env"
@@ -137,7 +137,7 @@ def ssh_connect():
     import paramiko
     c = paramiko.SSHClient()
     c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    c.connect(HOST, 22, SSH_USER, SSH_PWD, timeout=20)
+    c.connect(HOST, 22, SSH_USER, key_filename=SSH_KEY, timeout=20)
     return c
 
 
