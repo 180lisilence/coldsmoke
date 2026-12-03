@@ -26,10 +26,11 @@
 
 密钥库与口令只在本机存在，正式对外分发前必须在**仓库之外**异地备份：
 
-- [ ] 备份 `coldsmoke-release.jks` 到至少一个离线/异地位置（加密U盘或私有云盘）。
-- [ ] 单独安全记录 `keystore.properties` 中的 storePassword / keyPassword（与 jks 分开存放，不要随仓库提交）。
+- [ ] 备份 `coldsmoke-release.jks` 到至少一个离线/异地位置（加密U盘或私有云盘）。**阻塞**：当前只有本机一份，缺少第二介质。
+- [ ] 单独安全记录 `keystore.properties` 中的 storePassword / keyPassword（与 jks 分开存放，不要随仓库提交）。**阻塞**：口令仍只在本机 properties 内。
 - [ ] 记录备份位置与负责人，丢失密钥将导致后续版本无法覆盖升级。
-- [ ] 确认 `.gitignore` 已排除 `app/keystore/`、`*.jks`、`*.keystore`、`keystore.properties`。
+- [x] `.gitignore` 已排除 `app/keystore/`、`*.jks`、`*.keystore`、`keystore.properties`（2026-12-03 复核：`git ls-files` 无任何密钥文件入库）。
+- [x] 本机 jks 完整性与指纹已核对（2026-12-03 `keytool -list -v`：SHA-1 / SHA-256 与上表一致，别名 `coldsmoke`，库可读未损坏；指纹已补录到 `keystore/fingerprint.txt`）。
 
 ## 四、当前状态
 

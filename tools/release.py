@@ -66,6 +66,15 @@ def sha256_of(path):
     return h.hexdigest()
 
 
+def resolve_dist_apk(ver_name):
+    """补跑（未走 build）时从 dist 目录找回本版本产物；找不到返回 None。"""
+    if not DIST_DIR.is_dir():
+        return None
+    apks = sorted(DIST_DIR.glob("*.apk"), key=lambda p: p.stat().st_mtime, reverse=True)
+    by_name = [p for p in apks if p.name == "%s-%s.apk" % (APP_NAME, ver_name)]
+    return (by_name or apks or [None])[0]
+
+
 def load_token():
     vals = {}
     for line in open(TOKEN_ENV, encoding="utf-8"):
@@ -182,6 +191,8 @@ def step_site(c, apk, ver_name, ver_code, note, size, sha):
 
 # ---------------- 步骤 4：投递更新器市场 inbox ----------------
 def step_inbox(c, apk, ver_name, ver_code, note):
+    if apk is None:
+        sys.exit("inbox 步骤缺少安装包产物：请先跑 build，或在 dist 目录放置 %s-%s.apk" % (APP_NAME, ver_name))
     base = "%d_%s_%d_%s" % (APP_NO, PKG, ver_code, ver_name)
     remote_apk = "%s/%s.apk" % (INBOX_DIR, base)
     remote_json = "%s/%s.json" % (INBOX_DIR, base)
@@ -300,6 +311,8 @@ def ensure_repo(token):
 
 # ---------------- 步骤 7：建 tag / Release 并传附件 ----------------
 def step_release(token, apk, ver_name, note):
+    if apk is None:
+        sys.exit("release 步骤缺少安装包产物：请先跑 build，或在 dist 目录放置 %s-%s.apk" % (APP_NAME, ver_name))
     st, main = gh("GET", "/repos/%s/commits/main" % REPO, token=token)
     sha = main.get("sha") if st == 200 else None
     tag = "v" + ver_name
@@ -367,6 +380,7 @@ def http_get_json(url):
 
 def step_verify(c, apk, ver_name, ver_code, size, sha):
     base = "http://%s/coldsmoke" % HOST
+    apk_name = apk.name if apk is not None else None
     # 1 version.json 字段一致
     try:
         v = http_get_json(base + "/version.json")
@@ -379,7 +393,9 @@ def step_verify(c, apk, ver_name, ver_code, size, sha):
 
     # 2 安装包 HEAD 200 且 Content-Length 一致
     try:
-        st, cl, ct = http_head("%s/%s" % (base, apk.name))
+        if apk_name is None:
+            raise Exception("缺少安装包产物，跳过 HEAD 核对")
+        st, cl, ct = http_head("%s/%s" % (base, apk_name))
         ok = st == 200 and str(size) == cl
         record("verify.apk-head", "PASS" if ok else "FAIL",
                "HTTP %s Content-Length=%s 期望=%d" % (st, cl, size))
@@ -405,7 +421,7 @@ def step_verify(c, apk, ver_name, ver_code, size, sha):
     st, rel = gh("GET", "/repos/%s/releases/tags/v%s" % (REPO, ver_name), token=TOKEN_CACHE)
     if st == 200:
         assets = [a["name"] for a in rel.get("assets", [])]
-        ok = apk.name in assets
+        ok = apk_name is not None and apk_name in assets
         record("verify.release", "PASS" if ok else "FAIL",
                "tag=v%s assets=%s" % (ver_name, ",".join(assets)))
     else:
@@ -468,6 +484,13 @@ def main():
             step_bump(ver_name, ver_code)
         if "build" in steps:
             apk, size, sha = step_build(ver_name, ver_code)
+
+    # 补跑未走 build：从 dist 找回产物及其大小/校验值，避免后续步骤 apk 为 None 崩溃。
+    if apk is None:
+        apk = resolve_dist_apk(ver_name)
+        if apk is not None:
+            size = apk.stat().st_size
+            sha = sha256_of(apk)
 
     if args.dry_run:
         log("dry-run：未上传、未建 Release、未推送。本地产物：%s" % apk)
