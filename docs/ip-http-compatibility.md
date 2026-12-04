@@ -29,7 +29,7 @@
 ## 三、兼容期保留策略
 
 1. **保留 IP 明文端点**：在仍有旧包安装的期间，不得下线 `blog2.1.conf` 中 80 端口 `server_name 206.187.214.190` 下的 `/coldsmoke/` 块；`version.json` 与当前 APK 继续可下载。
-2. **清单维持收尾版本**：IP 与域名端点的 `version.json` 保持 `versionCode=6 / 1.1.0`，不再向旧包推送更高版本码；项目已收尾，不触发旧用户更新弹窗。
+2. **清单维持收尾版本**：博客机 `206.187.214.190`（IP 80、域名 80/443）的 `version.json` 保持 `versionCode=6 / 1.1.0`，不再向旧包推送更高版本码；ECS `59.110.105.227:8081/coldsmoke` 站点目录服务 code7/1.2.0，二者按管控范围分开维护。
 3. **旧包不可救回新家**：若服务器迁址或 IP 变更，存量旧包无法自行指向新地址，只能靠 GitHub Release 兜底分发或用户重装新包（与应急预案第五节一致）。
 4. **明文策略按包区分**：1.1.0 及更早旧包的 `network_security_config.xml` 只对 `206.187.214.190` 放行明文；新构建已移除该 `domain-config`，`base-config cleartextTrafficPermitted="false"`，全程 HTTPS。
 
@@ -59,10 +59,10 @@
 
 1. `AppConfig.java`：`HOST` 改为 `lizyi.asia`，`BASE_URL` 为 `https://lizyi.asia/coldsmoke/`；`VERSION_URL` 随之走域名 TLS。**已落地**。
 2. `network_security_config.xml`：删除仅放行 `206.187.214.190` 的 `domain-config` 段，保留 `base-config cleartextTrafficPermitted="false"`。**已落地**。
-3. `tools/release.py`：新增 `SITE_URL=https://lizyi.asia/coldsmoke`，`step_verify` 走域名 443；`HOST` 仍为 SSH 投递主机（ECS），不改登录路径；下载包域名白名单与大小/SHA-256 双校验保留，协议收敛为仅 HTTPS。**已落地**。
-4. 服务端：443 的 `/coldsmoke/` 块与站点一致（`version.json` / APK / 官网页 / `releases.json` 离线探测 200）；旧 IP 80 块按第四节条件再退役。**已核实，待续期监控**。
+3. `tools/release.py`：`DOMAIN_URL=https://lizyi.asia/coldsmoke` 仅作对外入口记录；`SITE_URL=http://59.110.105.227:8081/coldsmoke` 为投递与核验源，`step_verify` 七项对 ECS 静态目录核对；`HOST` 为 SSH 投递主机（ECS），不改登录路径；下载包域名白名单与大小/SHA-256 双校验保留，协议收敛为仅 HTTPS。**已落地**。
+4. 服务端分工：ECS `59.110.105.227:8081/coldsmoke` 的 `version.json` / APK / 官网页 / `releases.json` 已核实 code7/1.2.0；博客机 443/80 副本仍 code6/1.1.0，不在本工程管控范围；旧 IP 80 块按第四节条件再退役。
 5. 发版后按 `device-test-checklist.md` 复核：TLS 清单拉取、HTTPS 下载、校验、安装全链路。**阻塞：真机**。
-6. 兼容期清单分工：IP 明文端点的 `version.json` 维持 code6，不向旧包推送更高版本码；域名 TLS 端点服务新包清单。
+6. 兼容期清单分工：IP 明文端点的 `version.json` 维持 code6，不向旧包推送更高版本码；域名 TLS 端点待博客机侧同步后服务新包清单。
 
 ## 六、与应急预案的衔接
 
@@ -74,3 +74,4 @@
 | 日期 | 复核人 | 内容 | 结果 |
 |---|---|---|---|
 | 2026-12-03 | — | 实测 IP 80 / 域名 80 / 域名 443 三处 `/coldsmoke/` 均 200；证书 LE YE2 至 2027-02-08；清单 code6/1.1.0，包长 1174019 | 兼容端点可用；HTTPS 入口已具备，待新构建切换 |
+| 2026-12-05 | — | code7/1.2.0 构建投递；ECS 8081 站点/inbox/GitHub Release/manifest 全链路复核 PASS（APK 1180087 B，sha `38343be9a065…`）；博客机 IP 80 / 域名 80/443 仍回 code6/1.1.0 | ECS 管控源已更新；博客机副本同步属范围外遗留，真机 TLS 链路待 U1–U12 |

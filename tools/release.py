@@ -31,8 +31,9 @@ PKG = "com.snowychunk.coldsmoke"
 APP_NO = 6
 REPO = "180lisilence/coldsmoke"
 HOST = os.environ.get("COLD_SSH_HOST", "59.110.105.227")
-# 对外核验站点走域名 HTTPS（443 实测可用）；HOST 仅用于 SSH 投递。
-SITE_URL = "https://lizyi.asia/coldsmoke"
+# 域名 HTTPS 为对外入口；核验与投递以 ECS 8081 静态目录为准（博客机副本不在本工程管控范围）。
+DOMAIN_URL = "https://lizyi.asia/coldsmoke"
+SITE_URL = "http://59.110.105.227:8081/coldsmoke"
 SSH_USER = "root"
 SSH_KEY = os.environ.get("MARKET_KEY", os.environ.get("COLD_SSH_KEY", r"C:\Users\Administrator\.ssh\yun.pem"))
 SITE_DIR = "/www/wwwroot/coldsmoke"
@@ -393,14 +394,22 @@ def step_verify(c, apk, ver_name, ver_code, size, sha):
     except Exception as e:
         record("verify.version.json", "FAIL", str(e)[:160])
 
-    # 2 安装包 HEAD 200 且 Content-Length 一致
+    # 2 安装包可达且大小一致（HEAD 不带 Content-Length 时用 Range 取 Content-Range 总长）
     try:
         if apk_name is None:
             raise Exception("缺少安装包产物，跳过 HEAD 核对")
-        st, cl, ct = http_head("%s/%s" % (base, apk_name))
-        ok = st == 200 and str(size) == cl
+        url = "%s/%s" % (base, apk_name)
+        st, cl, ct = http_head(url)
+        total = cl
+        if st == 200 and not total:
+            req = urllib.request.Request(url, headers={"Range": "bytes=0-0"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                cr = r.headers.get("Content-Range") or ""
+                if "/" in cr:
+                    total = cr.rsplit("/", 1)[1]
+        ok = st == 200 and str(size) == total
         record("verify.apk-head", "PASS" if ok else "FAIL",
-               "HTTP %s Content-Length=%s 期望=%d" % (st, cl, size))
+               "HTTP %s size=%s 期望=%d" % (st, total, size))
     except Exception as e:
         record("verify.apk-head", "FAIL", str(e)[:160])
 

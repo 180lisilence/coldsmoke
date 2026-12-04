@@ -30,6 +30,6 @@
 
 ## 五、未决事项
 
-- 更新服务器域名 `lizyi.asia` 与 LE 证书，443 服务 `/coldsmoke/`；客户端代码已切 HTTPS 域名、禁明文，随新构建下发，真机更新链路待复核（见 `ip-http-compatibility.md`）。
+- 客户端代码已切 HTTPS 域名 `lizyi.asia`、禁明文，随新构建下发；投递与核验以 ECS 8081 站点目录为准，博客机域名副本同步属范围外遗留，真机更新链路待复核（见 `ip-http-compatibility.md`）。
 - 是否补充多分辨率截图与应用市场介绍素材。
 - 历史版本校验值归档已在 `versions.json` 链路落地，首次正式发版后自动累积。

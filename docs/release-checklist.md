@@ -33,10 +33,12 @@
 
 ## 三、七项发版后只读核对（`step_verify`）
 
+核对基准为 ECS 静态目录 `http://59.110.105.227:8081/coldsmoke`；域名 `lizyi.asia` 副本同步不在本工程核验范围。
+
 | # | 核对项 | PASS 判据 |
 |---|---|---|
 | V1 | `version.json` 字段 | `versionCode` / `versionName` / `size` / `sha256` 与本版本一致 |
-| V2 | 安装包可达 | HEAD 200，`Content-Length` 等于清单 size |
+| V2 | 安装包可达 | HEAD 200；`Content-Length` 缺失时用 `Range: bytes=0-0` 的 `Content-Range` 总长，等于清单 size |
 | V3 | 官网页 | HEAD 200，`Content-Type: text/html` |
 | V4 | 市场 inbox | `<编号>_<包名>_<码>_<名>.apk` 与 `.json` 双文件存在 |
 | V5 | GitHub Release | tag `v<版本名>` 存在，资产列表含本 APK |
