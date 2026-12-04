@@ -18443,24 +18443,37 @@ const XHS = self.XHS = (() => {
 // ===== 19d_expand.js =====
 // ---------------------------------------------------------------- 扩展玩法（默认关闭，纯增量）
 // 对标 Ski Safari 拆解后移植的轻量项：主动起身（物理段已留接缝）、落地分级、技巧连击与临时提速、
-// 局内三任务与本地徽章、动物搭伴加速、可选追击模式、本地最佳成绩。所有开关默认「关 / 自由滑」，
-// 不开启时不写物理量、不显示 HUD，与 1.1.0 自由滑行为一致。
+// 局内三任务与本地徽章、动物搭伴加速、可选追击模式、禅模式、终身统计与里程碑徽章、本地最佳成绩。
+// 所有开关默认「关 / 自由滑」，不开启时不写物理量、不显示 HUD，与 1.1.0 自由滑行为一致。
 const Exp = (() => {
   const KEY = 'coldsmoke.exp.v1';
   const safe = (fn, fb) => { try { return fn(); } catch (e) { return fb; } };
-  let store = { best: { spd: 0, drop: 0, air: 0, time: 0 }, badges: [] };
-  safe(() => { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.best) store = s; });
+  let store = { best: { spd: 0, drop: 0, air: 0, time: 0 }, badges: [], life: { dist: 0, clean: 0, meet: 0, runs: 0 } };
+  safe(() => { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.best) store = s; store.life = Object.assign({ dist: 0, clean: 0, meet: 0, runs: 0 }, store.life || {}); });
   const save = () => safe(() => localStorage.setItem(KEY, JSON.stringify(store)));
+
+  const MILESTONES = [
+    { id: 'm-dist1', badge: '初入雪道', need: l => l.dist >= 1000 },
+    { id: 'm-dist2', badge: '穿山越岭', need: l => l.dist >= 5000 },
+    { id: 'm-clean', badge: '稳如落雪', need: l => l.clean >= 20 },
+    { id: 'm-meet', badge: '山野常客', need: l => l.meet >= 5 },
+    { id: 'm-runs', badge: '常滑常新', need: l => l.runs >= 10 }
+  ];
+  function evaluateMilestones() {
+    for (const m of MILESTONES) if (m.need(store.life) && !store.badges.includes(m.badge)) store.badges.push(m.badge);
+  }
 
   if (typeof Variants !== 'undefined') {
     Variants.def('exp', '扩展玩法', [['a', '关'], ['b', '开']], 'a');
     Variants.def('chase', '追击模式', [['a', '自由滑'], ['b', '追击']], 'a');
+    Variants.def('zen', '禅模式', [['a', '关'], ['b', '开']], 'a');
   }
   const on = () => typeof Variants !== 'undefined' && Variants.val && Variants.val.exp === 'b';
   const chaseOn = () => on() && typeof Variants !== 'undefined' && Variants.val && Variants.val.chase === 'b';
+  const zenOn = () => on() && typeof Variants !== 'undefined' && Variants.val && Variants.val.zen === 'b';
 
   const st = { prevMode: 'title', prevAir: false, airT: 0, combo: 0, boost: 0, draftT: 0, draftCd: 0,
-    clean: 0, meet: 0, pressure: 0, tasks: [], met: {}, hud: false, el: {},
+    clean: 0, meet: 0, pressure: 0, tasks: [], met: {}, hud: false, el: {}, ranRun: false,
     snap: { spd: 0, drop: 0, air: 0, time: 0 } };
 
   const TASKS = [
@@ -18476,22 +18489,24 @@ const Exp = (() => {
     const box = document.createElement('div'); box.id = 'exp-chip';
     const rowC = document.createElement('div'); rowC.className = 'exp-row'; rowC.id = 'exp-combo';
     const rowT = document.createElement('div'); rowT.className = 'exp-row'; rowT.id = 'exp-tasks';
+    const rowB = document.createElement('div'); rowB.className = 'exp-row'; rowB.id = 'exp-badges';
     const rowCh = document.createElement('div'); rowCh.className = 'exp-row exp-chase'; rowCh.id = 'exp-chase';
     const bar = document.createElement('i'); rowCh.appendChild(bar);
-    box.appendChild(rowC); box.appendChild(rowT); box.appendChild(rowCh); hud.appendChild(box);
+    box.appendChild(rowC); box.appendChild(rowT); box.appendChild(rowB); box.appendChild(rowCh); hud.appendChild(box);
     const css = document.createElement('style');
     css.textContent = '#exp-chip{position:absolute;left:14px;bottom:64px;z-index:6;display:flex;flex-direction:column;gap:6px;pointer-events:none}'
       + '#exp-chip .exp-row{font-size:12px;letter-spacing:.08em;color:rgba(244,247,251,.85);text-shadow:0 1px 3px rgba(0,0,0,.55)}'
+      + '#exp-chip #exp-badges{color:rgba(255,224,160,.9)}'
       + '#exp-chip .exp-chase{width:120px;height:4px;background:rgba(244,247,251,.18);border-radius:2px;overflow:hidden}'
       + '#exp-chip .exp-chase i{display:block;height:100%;width:0;background:#ff8a6a;border-radius:2px}';
     document.head.appendChild(css);
-    st.el.box = box; st.el.combo = rowC; st.el.tasks = rowT; st.el.chase = rowCh; st.el.chaseBar = bar;
+    st.el.box = box; st.el.combo = rowC; st.el.tasks = rowT; st.el.badges = rowB; st.el.chase = rowCh; st.el.chaseBar = bar;
     st.hud = true;
   }
 
   function resetRun() {
     st.combo = 0; st.boost = 0; st.draftT = 0; st.draftCd = 0; st.clean = 0; st.meet = 0;
-    st.pressure = 0; st.tasks = newTasks(); st.met = {};
+    st.pressure = 0; st.tasks = newTasks(); st.met = {}; st.ranRun = false;
     st.snap = { spd: 0, drop: 0, air: 0, time: 0 }; st.prevAir = false; st.airT = 0;
   }
 
@@ -18518,6 +18533,15 @@ const Exp = (() => {
     save();
   }
 
+  function finalizeRun() {
+    if (!st.ranRun) return;
+    const l = store.life;
+    l.dist += Math.floor(Game.dist || 0);
+    l.clean += st.clean; l.meet += st.meet; l.runs += 1;
+    evaluateMilestones();
+    save();
+  }
+
   function caught() {
     persistBest();
     try { Game.reset(); Game.mode = 'title'; } catch (e) { console.warn(e); }
@@ -18529,7 +18553,8 @@ const Exp = (() => {
     if (!st.hud) return;
     st.el.combo.textContent = st.combo > 1 ? '连击 ×' + st.combo : '';
     st.el.tasks.textContent = st.tasks.map(t => (t.done ? '✓ ' : '') + t.label + ' ' + Math.min(t.cur, t.tgt) + '/' + t.tgt).join('　');
-    st.el.chase.style.display = chaseOn() ? '' : 'none';
+    st.el.badges.textContent = store.badges.length ? '徽章：' + store.badges.join('、') : '';
+    st.el.chase.style.display = chaseOn() && !zenOn() ? '' : 'none';
     st.el.chaseBar.style.width = Math.round(st.pressure * 100) + '%';
   }
 
@@ -18541,8 +18566,10 @@ const Exp = (() => {
     if (st.hud) st.el.box.hidden = !active;
 
     if (Game.mode === 'run' && st.prevMode !== 'run') resetRun();
+    if (st.prevMode === 'run' && Game.mode !== 'run') finalizeRun();
     st.prevMode = Game.mode;
     if (!active || Game.mode !== 'run') { Game.boost = 0; return; }
+    st.ranRun = true;
 
     // 落地分级：landV ≤ LAND_V0(3) 视为干净落地，否则沉重落地打断连击
     if (S.air) { st.prevAir = true; st.airT += dt; }
@@ -18577,8 +18604,8 @@ const Exp = (() => {
 
     bumpTask('dist', Math.floor(Game.dist || 0));
 
-    // 追击模式：雪浪压力随时间、低速、摔倒、沉重落地上升；追上即结束本局
-    if (chaseOn()) {
+    // 追击模式：雪浪压力随时间、低速、摔倒、沉重落地上升；追上即结束本局。禅模式不追、不结束
+    if (chaseOn() && !zenOn()) {
       const sp = S.speed || 0;
       let rate = 0.012 + (sp < 12 ? (12 - sp) * 0.004 : 0);
       if (S.crash > 0) rate += 0.02;
