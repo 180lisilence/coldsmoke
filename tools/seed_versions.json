@@ -71,6 +71,15 @@
       "sha256": "3bd3e3060b9a9fcfc39749c4d2157c2d38db39ca992c222b4b96248a0fdbca64",
       "date": "2026-12-05",
       "signature": "release"
+    },
+    {
+      "versionName": "1.3.1",
+      "versionCode": 9,
+      "apk": "ColdSmoke-1.3.1.apk",
+      "size": 1181403,
+      "sha256": "41a80b8b81d82cb224b25b36a1657196309ee1f9dcee377d06f25a392d50d698",
+      "date": "2026-12-05",
+      "signature": "release"
     }
   ]
 }

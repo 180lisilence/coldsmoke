@@ -76,3 +76,4 @@
 | 2026-12-03 | — | 实测 IP 80 / 域名 80 / 域名 443 三处 `/coldsmoke/` 均 200；证书 LE YE2 至 2027-02-08；清单 code6/1.1.0，包长 1174019 | 兼容端点可用；HTTPS 入口已具备，待新构建切换 |
 | 2026-12-05 | — | code7/1.2.0 构建投递；ECS 8081 站点/inbox/GitHub Release/manifest 全链路复核 PASS（APK 1180087 B，sha `38343be9a065…`）；博客机 IP 80 / 域名 80/443 仍回 code6/1.1.0 | ECS 管控源已更新；博客机副本同步属范围外遗留，真机 TLS 链路待 U1–U12 |
 | 2026-12-05 | — | code8/1.3.0 构建投递；ECS 8081 站点/inbox/GitHub Release v1.3.0/manifest 复核 PASS（APK 1181027 B，sha `3bd3e3060b9a…`，证书指纹不变）；扩展玩法补禅模式与终身里程碑徽章 | ECS 管控源已更新；博客机副本仍 code6，真机链路待 U1–U12 |
+| 2026-12-05 | — | code9/1.3.1 构建投递；更新链路逐跳白名单校验与 Provider 路径规范化加固；ECS 站点/inbox/GitHub Release v1.3.1/manifest 复核 PASS（APK 1181403 B，sha `41a80b8b81d8…`，证书指纹不变） | ECS 管控源已更新；博客机副本仍 code6，真机链路待 U1–U12 |
