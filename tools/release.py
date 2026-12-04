@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
 """雪迹 Cold Smoke 一条命令发版脚本。
 
-用法：
+⚠️ 2026-12-05 起 APK 渠道已停用，本脚本的 build/site/inbox/release/verify
+   APK 步骤仅作历史归档，不再为新网页版本执行。网页版更新走静态站点目录，
+   编号 6 在自建市场登记为网页友链（见 docs/web-pivot-roadmap.md）。
+
+用法（历史归档用途）：
     python release.py <版本名> <版本码> <更新说明> [--dry-run] [--only 步骤,...] [--no-push]
 
 步骤顺序固定：bump → build → site → inbox → web → repo → release → records → verify。
