@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>雪迹 Cold Smoke</title>
+<style>
+  :root { color-scheme: dark; --ink:#05080d; --snow:#f4f7fb; --dim:rgba(244,247,251,.66); --hair:rgba(244,247,251,.22); --sun:#ffd08a; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; margin:0; background:var(--ink); color:var(--snow); overflow:hidden;
+    font-family:"Jost","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif; }
+  /* 横屏主布局：左侧标题区，右侧版本卡片上下排列 */
+  body { display:flex; flex-direction:row; align-items:center; justify-content:center;
+    gap:clamp(32px, 7vw, 96px);
+    padding:max(24px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left)); }
+  .hero { display:flex; flex-direction:column; flex:0 1 auto; max-width:320px; }
+  .title { font-size:40px; letter-spacing:.2em; margin:0 0 10px; }
+  .sub { font-size:12px; color:var(--dim); letter-spacing:.14em; margin-bottom:22px; }
+  .wrap { display:flex; flex-direction:column; gap:16px; flex:0 1 520px; width:100%; max-width:520px; }
+  a.card { display:block; text-decoration:none; color:var(--snow); border:1px solid var(--hair);
+    border-radius:18px; padding:24px 26px; background:rgba(244,247,251,.04); }
+  a.card:active { background:rgba(244,247,251,.10); }
+  a.card .h { font-size:19px; letter-spacing:.1em; margin-bottom:8px; }
+  a.card .d { font-size:13px; color:var(--dim); line-height:1.6; }
+  .sun { color:var(--sun); }
+  .tip { margin-top:16px; font-size:12px; color:var(--dim); letter-spacing:.06em; text-decoration:none; align-self:flex-start; }
+  .ctrl { font-size:12px; color:var(--dim); line-height:1.8; }
+  .glwarn { display:none; margin-top:14px; padding:10px 14px; border:1px solid rgba(255,208,138,.4);
+    border-radius:12px; color:var(--sun); font-size:12px; line-height:1.6; }
+  .links { display:flex; gap:22px; margin-top:14px; }
+  .links .tip { margin-top:0; }
+  /* 竖屏 / 窄屏回退：改为上下堆叠 */
+  @media (max-aspect-ratio: 1/1), (max-width: 620px) {
+    body { flex-direction:column; gap:26px; }
+    .hero { max-width:560px; width:100%; }
+    .wrap { max-width:560px; }
+  }
+  /* 隐私说明浮层 */
+  .mask { position:fixed; inset:0; background:rgba(5,8,13,.82); display:none;
+    align-items:center; justify-content:center; padding:24px; z-index:10; }
+  .mask.on { display:flex; }
+  .panel { display:flex; flex-direction:column; width:100%; max-width:560px; max-height:84vh;
+    border:1px solid var(--hair); border-radius:18px; background:#0b1118; overflow:hidden; }
+  .panel .head { display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:16px 22px 10px; border-bottom:1px solid rgba(244,247,251,.10); }
+  .panel h2 { font-size:17px; letter-spacing:.12em; margin:0; }
+  .panel .body { overflow:auto; padding:12px 22px 2px; }
+  .panel p { font-size:13px; color:var(--dim); line-height:1.7; margin:0 0 10px; }
+  .panel .foot { display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:10px 22px 12px; border-top:1px solid rgba(244,247,251,.10); }
+  .panel .close { color:var(--sun); text-decoration:none; font-size:13px; }
+  .panel .x { color:var(--dim); text-decoration:none; font-size:13px; padding:2px 6px; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <h1 class="title">雪迹</h1>
+    <div class="sub">COLD SMOKE · 选择版本开始</div>
+    <div class="ctrl">操作：按住屏幕或鼠标左右拖动，或方向键 / A D 转弯；屏幕按钮换视角、加速、跳跃；空格/回车出发，M 静音，F 全屏。首次交互后声音解锁。</div>
+    <div class="tip">浏览器返回键可回到本菜单</div>
+    <div class="glwarn" id="glwarn">当前设备 WebGL2 不可用，游戏画面可能无法启动；可更换设备或更新系统 WebView 后再试。</div>
+    <div class="links">
+      <a class="tip" id="checkver" href="javascript:void(0)" style="display:none">检查更新</a>
+      <a class="tip" id="privacy" href="javascript:void(0)">关于与隐私说明</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <a class="card" href="first.html">
+      <div class="h"><span class="sun">●</span> 版本一</div>
+      <div class="d">2026snowfirst · 代码实时生成的雪山滑行，天色、天气与路段可在菜单中切换。</div>
+    </a>
+    <a class="card" href="second.html">
+      <div class="h"><span class="sun">●</span> 版本二</div>
+      <div class="d">2026snowsecond · 同一座山的另一版表现，可换山 seed 与视角。</div>
+    </a>
+  </div>
+
+  <div class="mask" id="mask">
+    <div class="panel">
+      <div class="head">
+        <h2>关于与隐私说明</h2>
+        <a class="x" href="javascript:void(0)" id="closePrivacy">关闭</a>
+      </div>
+      <div class="body">
+        <p>本作为网页小游戏，画面与声音由代码实时生成；成绩、徽章与变体开关保存在当前浏览器本机，不上传服务器。</p>
+        <p>不注册账号，不收集个人信息，不接入统计、广告、支付或第三方账号 SDK。</p>
+        <p>网络仅用于加载网页资源与在线字体增强；无网络时自动回退系统字体。</p>
+      </div>
+      <div class="foot">
+        <a class="close" href="../official/privacy.html">查看完整隐私政策 →</a>
+        <a class="close" href="javascript:void(0)" id="closePrivacy2">知道了</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // WebGL2 能力预检：不可用时在选择页给出提示，避免进入游戏后白屏。
+    (function () {
+      var c = document.createElement('canvas');
+      var gl2 = !!(c.getContext('webgl2') || c.getContext('experimental-webgl2'));
+      if (!gl2) { document.getElementById('glwarn').style.display = 'block'; }
+    })();
+
+    if (window.coldsmoke && typeof coldsmoke.checkUpdate === 'function') {
+      var el = document.getElementById('checkver');
+      el.style.display = 'block';
+      el.addEventListener('click', function () { coldsmoke.checkUpdate(); });
+    }
+    var mask = document.getElementById('mask');
+    document.getElementById('privacy').addEventListener('click', function () { mask.classList.add('on'); });
+    document.getElementById('closePrivacy').addEventListener('click', function () { mask.classList.remove('on'); });
+    document.getElementById('closePrivacy2').addEventListener('click', function () { mask.classList.remove('on'); });
+    mask.addEventListener('click', function (e) { if (e.target === mask) mask.classList.remove('on'); });
+  </script>
+</body>
+</html>

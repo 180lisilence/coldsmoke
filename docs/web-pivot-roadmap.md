@@ -22,8 +22,10 @@
 | 镜像补位清理 | 从 `mirror.json` 移除 #6 旧 APK 条目，防止扫描时按 vc5 补位复活 |
 | 注册表 | `apps.json` #6 补 category=游戏 / developer=SnowChunk / summary / tags |
 | 落地页与隐私页 | 移除 APK 下载按钮、version.json/versions.json 绑定与安装权限表述，改为网页渠道口径；脚本语法自检通过 |
+| play 可玩路径 | 部署 `/coldsmoke/play/`：选择页 `index.html`（web 版链接改写、壳层隐私表述替换）+ `first.html` + `second.html`；两版游戏远端 SHA-256 与本地一致，HTTP 200 `text/html` |
+| 落地页入口 | 落地页主 CTA「进入网页版」与导航「游玩」指向 `../play/`；选择页隐私浮层链接到 `../official/privacy.html` |
 | 备份 | ECS `/www/wwwroot/updater/backup/weblink-20261205-035938/` 留存转换前 apps/mirror/manifest；本地快照在 `docs/server-archive/2026-12-05/` |
-| 未做 | 游戏本体（选择页 + 两版 HTML）尚未部署到站点可玩路径；GitHub 历史 Release 附件作为归档保留，未删除 |
+| 未做 | Service Worker 离线缓存、浏览器多机型/帧率发热/音频解锁真机取证；GitHub 历史 Release 附件作为归档保留，未删除 |
 
 ## 二、现状基线（已核实）
 
@@ -60,19 +62,17 @@
 - **一套资产双端共用**：网页与安卓壳读取同一份 `assets/games/` 游戏文件与选择页，不维护第二份游戏逻辑；落地页 `website/` 只面向浏览器。
 - **浏览器打开即玩**：点「在线游玩」进选择页，再进对应版本；成绩、徽章、变体开关继续存在本机浏览器 localStorage。
 - **离线优先可选**：P1 用 Service Worker 把选择页和两版游戏预缓存，二次进入无网可玩；清单与版本提示走网络，失败不阻塞游玩。
-- **APK 降级为可选渠道**：落地页同时提供「在线游玩」与「下载 Android 版」，互不依赖。
+- **APK 渠道已停用**：落地页只提供网页版入口；历史壳版本作为源码与归档记录保留，不再更新分发。
 
 ## 四、站点信息架构（建议 URL）
 
 | 站点路径（相对 `/coldsmoke/`） | 内容 | 来源文件 | 备注 |
 |---|---|---|---|
-| `/`（`official/index.html` 落地页） | 介绍、双版本说明、在线游玩入口、APK 可选下载、更新记录、历史校验值、隐私链接 | `website/index.html` | 现有；补游玩入口与浏览器侧说明 |
-| `/play/`（选择页） | 版本一/版本二卡片、操作说明、WebGL2 预检提示、关于隐私浮层 | `assets/index.html` | 相对路径改为 `first.html` / `second.html`（去掉 `games/` 前缀或整体保持 `games/` 子目录，二选一） |
-| `/play/first.html` | 版本一 | `assets/games/first.html` | 直链可直达某一版本 |
-| `/play/second.html` | 版本二 | `assets/games/second.html` | 同上 |
-| `/privacy.html` | 隐私政策 | `website/privacy.html` | 网页版去掉安装权限段落，保留不采集信息、第三方字体点名说明 |
-
-> 目录命名（`play/` 还是保持 `games/`）在 P0 落地时定一次即可；选择页与游戏内返回链接必须用同一套相对路径，避免壳内/壳外两套写法。
+| `/official/index.html` 落地页 | 介绍、双版本说明、在线游玩入口、更新记录、隐私链接 | `website/index.html` | 已上线；游玩入口指向 `../play/` |
+| `/play/`（选择页） | 版本一/版本二卡片、操作说明、WebGL2 预检提示、关于隐私浮层 | 生成自 `assets/index.html`，本地留存 `website/play/index.html` | 已定目录 `play/`；链接改写为 `first.html` / `second.html`，隐私浮层链接 `../official/privacy.html` |
+| `/play/first.html` | 版本一 | `assets/games/first.html` | 已上线，直链可直达；远端哈希与本地一致 |
+| `/play/second.html` | 版本二 | `assets/games/second.html` | 已上线，直链可直达；远端哈希与本地一致 |
+| `/official/privacy.html` | 隐私政策 | `website/privacy.html` | 网页版已去除安装权限/更新包校验段落 |
 
 ## 五、分阶段路线
 
@@ -80,12 +80,12 @@
 
 | 序号 | 事项 | 说明 | 依赖 / 判据 |
 |---|---|---|---|
-| P0-1 | 选择页路径校正 | 把 `assets/index.html` 的游戏链接按站点目录结构对齐；确认浏览器下无 `window.coldsmoke` 时不显示更新入口、隐私浮层可正常开关 | 浏览器直开选择页，两版均可进入 |
-| P0-2 | 游戏文件挂静态目录 | 将两份游戏 HTML 与选择页上传到 ECS 站点对应子目录；保持文件名与内部相对引用一致 | 从落地页点进选择页再进游戏，页面不 404、资源不跨目录 |
-| P0-3 | 落地页加游玩入口 | 落地页 CTA 区并列「在线游玩」（进 `/play/`）与「下载 Android 版」（现有 APK 链接）；补一句浏览器要求（WebGL2） | 无网络时下载入口降级提示不影响游玩入口 |
-| P0-4 | 隐私页双端文案拆分 | 网页版删除安装权限、更新包安装校验等仅 APK 适用段落；壳内隐私页保留原表述；说明字体为在线渐进增强 | 两份文案分别对应网页与壳内场景 |
-| P0-5 | 静态响应头与缓存 | HTML 清单页 `no-store`；游戏 HTML 按版本文件名做长缓存（后续可加版本指纹）；MIME 类型正确（`text/html`） | 直接访问各路径返回 200，刷新不读到旧缓存清单 |
-| P0-6 | 浏览器兼容性静态检查 | 复用选择页 WebGL2 预检；核对触屏/鼠标/键盘操作在浏览器下的绑定；记录未取证项（见第七节） | 桌面 Chrome/Edge、安卓 Chrome 各打开一次选择页与两版游戏；机型矩阵留待真机 |
+| P0-1 | 选择页路径校正 | ✅ 已落地：游戏链接改为同目录 `first.html` / `second.html`；无 `window.coldsmoke` 时更新入口隐藏，隐私浮层可开关 | 浏览器直开选择页，两版均可进入 |
+| P0-2 | 游戏文件挂静态目录 | ✅ 已落地：两份游戏 HTML 与选择页上传到 `/coldsmoke/play/`；远端 SHA-256 与本地一致，无 404、无跨目录引用 | 从落地页进选择页再进游戏链路已通 |
+| P0-3 | 落地页加游玩入口 | ✅ 已落地：CTA「进入网页版」与导航「游玩」指向 `../play/`；APK 下载入口已随渠道停用移除 | 落地页不再提供安装包链接 |
+| P0-4 | 隐私页双端文案拆分 | ✅ 已落地：网页版删除安装权限、更新包校验等 APK 段落；壳内 `assets/privacy.html` 保留原表述 | 两份文案分别对应网页与壳内场景 |
+| P0-5 | 静态响应头与缓存 | 部分落地：各路径 200 且 MIME 为 `text/html`；游戏 HTML 长缓存与版本指纹待 P1 配置 | 清单页 `no-store`；游戏文件缓存策略待定 |
+| P0-6 | 浏览器兼容性静态检查 | 未取证：选择页 WebGL2 预检已复用；触屏/鼠标/键盘绑定已静态核对，桌面与移动浏览器实机表现待验 | 桌面 Chrome/Edge、安卓 Chrome 各打开一次选择页与两版游戏；机型矩阵留待真机 |
 
 ### P1 离线与浏览器体验
 
