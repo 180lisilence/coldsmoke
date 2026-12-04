@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 正式签名 | 已生成独立 release keystore，build.gradle 走 release 签名；密钥与口令本地保存、已 gitignore；release 包 apksigner 校验通过 | 已落地（指纹见下） | 证书 DN `CN=ColdSmoke, OU=Dev, O=SnowChunk, L=Jiaozuo, ST=Henan, C=CN`；SHA-256 `3a4b5bc34c6506a84f4577e5139decfea722bd82254a9e6c6c3d7d3b541a9e1b`。**迁移注意**：此前 debug 签名安装的旧版与新签名包签名不一致，不能直接覆盖升级，需卸载后安装，或在更新说明里写明迁移方式 |
 | 更新全流程真机实测 | 代码含弹窗/下载/校验/安装/重试链路 | 未执行 | 需真机，按 `device-test-checklist.md` U1–U12 跑通 |
-| 清单与下载走 HTTPS | 代码已切换（待真机复核） | `AppConfig.BASE_URL` 已改为 `https://lizyi.asia/coldsmoke/`；`network_security_config.xml` 移除 IP 明文放行段、`base-config cleartextTrafficPermitted="false"`；下载白名单协议收敛为仅 HTTPS。`release.py` 投递与核验以 ECS `59.110.105.227:8081/coldsmoke` 为准，code7/1.2.0 七项 verify 全 PASS；博客机 `206.187.214.190`（域名 443/80、IP 80）副本仍为 code6/1.1.0，不在本工程管控范围。旧包内置 IP 明文端点按兼容期保留；真机更新链路仍待 U1–U12 复核 |
+| 清单与下载走 HTTPS | 代码已切换（待真机复核） | `AppConfig.BASE_URL` 已改为 `https://lizyi.asia/coldsmoke/`；`network_security_config.xml` 移除 IP 明文放行段、`base-config cleartextTrafficPermitted="false"`；下载白名单协议收敛为仅 HTTPS。`release.py` 投递与核验以 ECS `59.110.105.227:8081/coldsmoke` 为准，code8/1.3.0 七项 verify 全 PASS；博客机 `206.187.214.190`（域名 443/80、IP 80）副本仍为 code6/1.1.0，不在本工程管控范围。旧包内置 IP 明文端点按兼容期保留；真机更新链路仍待 U1–U12 复核 |
 | 隐私与权限说明 | 选择页有「关于与隐私说明」浮层；另建独立隐私政策页 `assets/privacy.html` 与官网 `privacy.html`，说明不采集信息、安装权限用途、更新校验、在线字体渐进增强；官网 footer 挂隐私政策链接 | 已落地 | 公开分发前按目标市场条款再复核文案 |
 
 ## P1 下一阶段解决
