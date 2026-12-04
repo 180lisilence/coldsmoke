@@ -37,7 +37,21 @@ public class ColdSmokeProvider extends ContentProvider {
         if (dir == null) {
             throw new FileNotFoundException("下载目录不可用");
         }
-        return new File(dir, uri.getLastPathSegment());
+        String name = uri.getLastPathSegment();
+        if (name == null || name.isEmpty() || name.contains("..")
+                || name.contains("/") || name.contains(File.separator)) {
+            throw new FileNotFoundException("非法文件名");
+        }
+        try {
+            File base = dir.getCanonicalFile();
+            File f = new File(base, name).getCanonicalFile();
+            if (!f.getPath().startsWith(base.getPath() + File.separator)) {
+                throw new FileNotFoundException("路径越界");
+            }
+            return f;
+        } catch (java.io.IOException e) {
+            throw new FileNotFoundException("路径解析失败");
+        }
     }
 
     @Override

@@ -34,8 +34,8 @@
 
 ## 三、残留风险（不阻塞当前冻结；若发 1.1.1 再评估）
 
-1. **跟随重定向未二次校验主机**：下载连接 `setInstanceFollowRedirects(true)`，白名单只校验初始 URL 的 host，未校验 302 跳转后的实际主机。当前信任模型下更新包来自自有服务器，风险有限；维护版可改为不跟随重定向，或对每跳 Location 重新做白名单校验。
-2. **Provider 路径未做规范化校验**：`fileFor()` 用 `uri.getLastPathSegment()` 拼私有目录，未做 canonical 路径穿越检查；因 Provider 非导出、URI 仅内部生成并临时授权给安装器，暴露面很低。维护版可补一层 `canonicalPath` 必须位于更新目录内的断言。
+1. ~~**跟随重定向未二次校验主机**~~ **已加固（1.3.1/code9）**：`openValidated()` 关闭自动跟随，逐跳解析 Location，每跳重新校验协议为 HTTPS 且主机等于白名单主机，最多 5 跳；清单拉取与安装包下载共用该路径。
+2. ~~**Provider 路径未做规范化校验**~~ **已加固（1.3.1/code9）**：`fileFor()` 拒绝空名、`..`、斜杠与分隔符，并对 `canonicalFile` 断言结果位于更新目录之内，越界抛 `FileNotFoundException`。
 3. **自有 IP 明文 HTTP**：见 `ip-http-compatibility.md`；客户端切 HTTPS 需新构建。
 4. **`rollout` 字段已解析未使用**：清单支持灰度比例，当前恒为全量；不影响安全，属预留字段。
 

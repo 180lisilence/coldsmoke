@@ -77,15 +77,7 @@ public final class UpdateChecker {
         if (info.sha256 == null || info.sha256.length() != 64) {
             throw new IllegalStateException("版本清单缺少有效 SHA-256，拒绝下载");
         }
-        URL apkUrl = new URL(info.apkUrl());
         String expectedHost = new URL(AppConfig.BASE_URL).getHost();
-        if (!expectedHost.equals(apkUrl.getHost())) {
-            throw new IllegalStateException("安装包地址域名不在白名单内，拒绝下载");
-        }
-        String proto = apkUrl.getProtocol();
-        if (!"https".equals(proto)) {
-            throw new IllegalStateException("安装包必须走 HTTPS，拒绝下载");
-        }
         File dir = ctx.getExternalFilesDir("updates");
         if (dir == null) {
             dir = new File(ctx.getCacheDir(), "updates");
@@ -98,15 +90,7 @@ public final class UpdateChecker {
 
         HttpURLConnection c = null;
         try {
-            c = (HttpURLConnection) new URL(info.apkUrl()).openConnection();
-            c.setConnectTimeout(15000);
-            c.setReadTimeout(60000);
-            c.setInstanceFollowRedirects(true);
-            c.setRequestProperty("User-Agent", "ColdSmoke/1.0");
-            int code = c.getResponseCode();
-            if (code < 200 || code >= 300) {
-                throw new IllegalStateException("下载失败 HTTP " + code);
-            }
+            c = openValidated(info.apkUrl(), expectedHost, 15000, 60000);
             long total = c.getContentLengthLong();
             if (total <= 0) {
                 total = info.size;
@@ -174,19 +158,42 @@ public final class UpdateChecker {
         ctx.startActivity(intent);
     }
 
-    private String httpGet(String url, int connectMs, int readMs) throws Exception {
-        HttpURLConnection c = null;
-        try {
-            c = (HttpURLConnection) new URL(url).openConnection();
+    /** 打开连接并逐跳校验协议与主机：不自动跟随重定向，每跳 Location 重新过白名单，最多 5 跳。 */
+    private HttpURLConnection openValidated(String urlSpec, String allowedHost, int connectMs, int readMs) throws Exception {
+        URL url = new URL(urlSpec);
+        for (int hop = 0; hop < 5; hop++) {
+            if (!"https".equals(url.getProtocol()) || !allowedHost.equals(url.getHost())) {
+                throw new IllegalStateException("地址协议/域名不在白名单内，拒绝");
+            }
+            HttpURLConnection c = (HttpURLConnection) url.openConnection();
             c.setConnectTimeout(connectMs);
             c.setReadTimeout(readMs);
-            c.setInstanceFollowRedirects(true);
-            c.setRequestProperty("Cache-Control", "no-cache");
+            c.setInstanceFollowRedirects(false);
             c.setRequestProperty("User-Agent", "ColdSmoke/1.0");
             int code = c.getResponseCode();
+            if (code >= 300 && code < 400) {
+                String loc = c.getHeaderField("Location");
+                c.disconnect();
+                if (loc == null || loc.isEmpty()) {
+                    throw new IllegalStateException("重定向缺少 Location");
+                }
+                url = new URL(url, loc);
+                continue;
+            }
             if (code < 200 || code >= 300) {
                 throw new IllegalStateException("HTTP " + code);
             }
+            return c;
+        }
+        throw new IllegalStateException("重定向次数过多");
+    }
+
+    private String httpGet(String url, int connectMs, int readMs) throws Exception {
+        HttpURLConnection c = null;
+        try {
+            String allowedHost = new URL(AppConfig.BASE_URL).getHost();
+            c = openValidated(url, allowedHost, connectMs, readMs);
+            c.setRequestProperty("Cache-Control", "no-cache");
             InputStream in = c.getInputStream();
             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
             byte[] buf = new byte[8192];
