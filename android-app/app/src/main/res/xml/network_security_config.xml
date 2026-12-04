@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- 仅放行自有更新服务器的明文 HTTP；其余域名默认禁止明文。
-         服务端域名 lizyi.asia 与证书已就绪；下次新构建把 AppConfig.BASE_URL 切到
-         https 域名后，删除下面整个 domain-config 段（base-config 保持 cleartextTrafficPermitted="false"）。 -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">206.187.214.190</domain>
-    </domain-config>
+    <!-- 全部域名默认禁止明文 HTTP；更新清单与安装包均走 HTTPS（lizyi.asia，可信证书）。
+         历史包内置的旧 IP 明文端点属兼容期遗留，见 docs/ip-http-compatibility.md。 -->
     <base-config cleartextTrafficPermitted="false" />
 </network-security-config>

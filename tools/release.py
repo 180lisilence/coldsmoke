@@ -31,6 +31,8 @@ PKG = "com.snowychunk.coldsmoke"
 APP_NO = 6
 REPO = "180lisilence/coldsmoke"
 HOST = os.environ.get("COLD_SSH_HOST", "59.110.105.227")
+# 对外核验站点走域名 HTTPS（443 实测可用）；HOST 仅用于 SSH 投递。
+SITE_URL = "https://lizyi.asia/coldsmoke"
 SSH_USER = "root"
 SSH_KEY = os.environ.get("MARKET_KEY", os.environ.get("COLD_SSH_KEY", r"C:\Users\Administrator\.ssh\yun.pem"))
 SITE_DIR = "/www/wwwroot/coldsmoke"
@@ -379,7 +381,7 @@ def http_get_json(url):
 
 
 def step_verify(c, apk, ver_name, ver_code, size, sha):
-    base = "http://%s/coldsmoke" % HOST
+    base = SITE_URL
     apk_name = apk.name if apk is not None else None
     # 1 version.json 字段一致
     try:

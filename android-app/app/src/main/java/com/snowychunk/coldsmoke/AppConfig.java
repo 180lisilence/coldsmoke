@@ -9,18 +9,16 @@ public final class AppConfig {
     private AppConfig() {}
 
     /**
-     * 更新服务器主机。服务端域名 lizyi.asia 与可信证书已就绪（443 实测可用）；
-     * 切 HTTPS 时把 HOST 改为域名、BASE_URL 协议改 https，需随一次新构建下发，
-     * 旧包内仍写死本 IP，见 docs/ip-http-compatibility.md。
+     * 更新服务器主机。域名 lizyi.asia 与可信证书已就绪（443 实测可用）；
+     * 历史包内置的是旧 IP 明文地址，见 docs/ip-http-compatibility.md 兼容期方案。
      */
-    public static final String HOST = "206.187.214.190";
+    public static final String HOST = "lizyi.asia";
 
     /**
-     * 自建更新站点根地址，version.json 与安装包都放在该目录下。
-     * 切 HTTPS：协议改为 https、HOST 换成域名，并同步移除
-     * res/xml/network_security_config.xml 中对该 IP 的明文放行。
+     * 自建更新站点根地址，version.json 与安装包都放在该目录下，全程 HTTPS。
+     * 明文网络已在 res/xml/network_security_config.xml 关闭，不再放行 IP 明文。
      */
-    public static final String BASE_URL = "http://" + HOST + "/coldsmoke/";
+    public static final String BASE_URL = "https://" + HOST + "/coldsmoke/";
 
     /** 客户端检查更新的唯一依据。 */
     public static final String VERSION_URL = BASE_URL + "version.json";

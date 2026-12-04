@@ -31,7 +31,7 @@
 1. **保留 IP 明文端点**：在仍有旧包安装的期间，不得下线 `blog2.1.conf` 中 80 端口 `server_name 206.187.214.190` 下的 `/coldsmoke/` 块；`version.json` 与当前 APK 继续可下载。
 2. **清单维持收尾版本**：IP 与域名端点的 `version.json` 保持 `versionCode=6 / 1.1.0`，不再向旧包推送更高版本码；项目已收尾，不触发旧用户更新弹窗。
 3. **旧包不可救回新家**：若服务器迁址或 IP 变更，存量旧包无法自行指向新地址，只能靠 GitHub Release 兜底分发或用户重装新包（与应急预案第五节一致）。
-4. **明文仅对自有 IP 放行**：客户端 `network_security_config.xml` 当前只对 `206.187.214.190` 放行明文，其余域名默认禁明文；兼容期内不动该基线。
+4. **明文策略按包区分**：1.1.0 及更早旧包的 `network_security_config.xml` 只对 `206.187.214.190` 放行明文；新构建已移除该 `domain-config`，`base-config cleartextTrafficPermitted="false"`，全程 HTTPS。
 
 ## 四、监控与下线条件
 
@@ -53,15 +53,16 @@
 
 退役时先在 80 域名与 443 保留清单与下载，再观察一个周期后移除 IP vhost 的 `/coldsmoke/` 块；不要先删 IP 端点。
 
-## 五、若破例发 1.1.1：HTTPS 迁移步骤（仅修加固，不加功能）
+## 五、HTTPS 迁移落地记录
 
-触发条件见路线图决策门槛。迁移改动清单：
+迁移改动清单（代码侧已完成，随本次新构建下发；真机链路待复核）：
 
-1. `AppConfig.java`：`HOST` 由 IP 改为 `lizyi.asia`，`BASE_URL` 协议改为 `https`；`VERSION_URL` 随之走域名 TLS。
-2. `network_security_config.xml`：删除仅放行 `206.187.214.190` 的 `domain-config` 段，保留 `base-config cleartextTrafficPermitted="false"`。
-3. `tools/release.py`：`HOST` 同步改为域名；站点/inbox/verify 的 URL 走 HTTPS；保留对下载包域名白名单与大小/SHA-256 双校验。
-4. 服务端：确认 443 的 `/coldsmoke/` 块与 80 一致；证书续期正常；旧 IP 80 块按第四节条件再退役。
-5. 发版后按 `device-test-checklist.md` 复核：TLS 清单拉取、HTTPS 下载、校验、安装全链路。
+1. `AppConfig.java`：`HOST` 改为 `lizyi.asia`，`BASE_URL` 为 `https://lizyi.asia/coldsmoke/`；`VERSION_URL` 随之走域名 TLS。**已落地**。
+2. `network_security_config.xml`：删除仅放行 `206.187.214.190` 的 `domain-config` 段，保留 `base-config cleartextTrafficPermitted="false"`。**已落地**。
+3. `tools/release.py`：新增 `SITE_URL=https://lizyi.asia/coldsmoke`，`step_verify` 走域名 443；`HOST` 仍为 SSH 投递主机（ECS），不改登录路径；下载包域名白名单与大小/SHA-256 双校验保留，协议收敛为仅 HTTPS。**已落地**。
+4. 服务端：443 的 `/coldsmoke/` 块与站点一致（`version.json` / APK / 官网页 / `releases.json` 离线探测 200）；旧 IP 80 块按第四节条件再退役。**已核实，待续期监控**。
+5. 发版后按 `device-test-checklist.md` 复核：TLS 清单拉取、HTTPS 下载、校验、安装全链路。**阻塞：真机**。
+6. 兼容期清单分工：IP 明文端点的 `version.json` 维持 code6，不向旧包推送更高版本码；域名 TLS 端点服务新包清单。
 
 ## 六、与应急预案的衔接
 

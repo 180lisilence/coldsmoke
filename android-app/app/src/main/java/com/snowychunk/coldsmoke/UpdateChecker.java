@@ -83,8 +83,8 @@ public final class UpdateChecker {
             throw new IllegalStateException("安装包地址域名不在白名单内，拒绝下载");
         }
         String proto = apkUrl.getProtocol();
-        if (!"http".equals(proto) && !"https".equals(proto)) {
-            throw new IllegalStateException("安装包协议不合法，拒绝下载");
+        if (!"https".equals(proto)) {
+            throw new IllegalStateException("安装包必须走 HTTPS，拒绝下载");
         }
         File dir = ctx.getExternalFilesDir("updates");
         if (dir == null) {

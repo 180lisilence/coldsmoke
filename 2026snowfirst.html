@@ -4435,7 +4435,7 @@ const Game = (() => {
     const gripB = (FB ? lerp(GRIP_B[0], GRIP_B[1], S.powder) : 1) * gripFA;
     const exB = FB && contact && sp > 3 ? Math.max(0, Math.abs(Math.tan(S.lean)) * lerp(1.0, 0.8, S.powder) / gripB - 1) * smooth(3, 8, sp) : 0; S.wash = exB;
     { const w = contact ? BETA_W : 9, bMax = su * hd > 0 ? Math.max(0, PI / 2 - Math.abs(hd)) : 9, bT = contact ? clamp(su * 0.62 + sign(S.lean) * Math.min(0.75, 0.6 * exB) * (1 - Math.abs(su)) + sign(S.lean) * 0.35 * (S.faKick || 0) * (1 - Math.abs(su)), -bMax, bMax) : 0; S.betaV += (w * w * (bT - S.beta) - 2 * w * S.betaV) * dt; S.beta += S.betaV * dt; }
-    let aLat = 0, aTan = aPole; S.aReac = 0; S.aSkid = 0; S.aCarve = 0;
+    let aLat = 0, aTan = aPole + (G.boost || 0); S.aReac = 0; S.aSkid = 0; S.aCarve = 0;
     if (contact) {
       const grip = lerp(1.0, 0.8, S.powder), sb = Math.sin(S.beta), cb = Math.cos(S.beta);
       const aC = S.bite * Math.tan(S.lean) * grip * turnFA;
@@ -4475,7 +4475,7 @@ const Game = (() => {
     v[0] += ax * dt; v[1] += ay * dt; v[2] += az * dt;
     p[0] += v[0] * dt; p[1] += v[1] * dt; p[2] += v[2] * dt;
     // trees: brushing the branches slows a little and shakes snow loose, hitting a trunk throws the skier off line
-    S.brush = Math.max(0, S.brush - dt * 3); S.crash = Math.max(0, S.crash - dt);
+    S.brush = Math.max(0, S.brush - dt * 3); const recover = S.crash > 0 && (Input.jump || Input.tuck) ? 1.9 : 1; S.crash = Math.max(0, S.crash - dt * recover);
     Course.nearTree(p[0], p[2], tn);
     if (tn.ok && e < 2.5) {
       const trunk = 0.14 + tn.h * 0.012, d = tn.d;
@@ -18117,10 +18117,17 @@ const Rank = self.Rank = (() => {
   }
 
   R.init = function () {
-    mt = api(); if (!mt) return;
+    mt = api();
     const menu = document.getElementById('menu'); if (!menu) return;
     el = { nav: menu.querySelector('nav [data-sec="rank"]'), sec: menu.querySelector('section[data-sec="rank"]'), day: document.getElementById('day-r') };
-    if (!el.nav || !el.sec) { el = null; return; }
+    if (!el.nav || !el.sec) { el = null; if (mt) return; }
+    if (!mt) {
+      // 无容器：本地留存时长，榜单入口不显示，不提交远端
+      roll(); load();
+      if (typeof App !== 'undefined' && App.onTick) App.onTick.push(tickLocal);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+      return;
+    }
     R.on = true; roll(); load();
     el.nav.hidden = false;
     el.sec.addEventListener('click', e => {
@@ -18151,6 +18158,13 @@ const Rank = self.Rank = (() => {
     want(3, Math.floor(P.ds / 60), d); want(4, Math.floor(P.ws / 60), P.w); want(5, Math.min(999999, Math.floor(P.as / 60)), 0);
     if (Date.now() - saved > FLUSH_EVERY) save();
     if (Object.keys(pend).length && Date.now() - lastFlush > FLUSH_EVERY && Date.now() > cool) R.flush();
+  }
+  // 无容器环境：只在本地累计并留存时长，不调用任何远端榜单接口
+  function tickLocal(dt) {
+    if (document.hidden) return;
+    const live = typeof Game !== 'undefined' && Game.mode === 'run' && !document.hidden;
+    if (live && dt > 0) { const k = Math.min(dt, 0.25); P.ds += k; P.ws += k; P.as += k; }
+    if (Date.now() - saved > FLUSH_EVERY) save();
   }
   // send what waits (one board at a time; a failure leaves it waiting, except the ones that will never go)
   R.flush = function () {
@@ -18424,6 +18438,163 @@ const XHS = self.XHS = (() => {
     busy = false;
   }
   return X;
+})();
+
+// ===== 19d_expand.js =====
+// ---------------------------------------------------------------- 扩展玩法（默认关闭，纯增量）
+// 对标 Ski Safari 拆解后移植的轻量项：主动起身（物理段已留接缝）、落地分级、技巧连击与临时提速、
+// 局内三任务与本地徽章、动物搭伴加速、可选追击模式、本地最佳成绩。所有开关默认「关 / 自由滑」，
+// 不开启时不写物理量、不显示 HUD，与 1.1.0 自由滑行为一致。
+const Exp = (() => {
+  const KEY = 'coldsmoke.exp.v1';
+  const safe = (fn, fb) => { try { return fn(); } catch (e) { return fb; } };
+  let store = { best: { spd: 0, drop: 0, air: 0, time: 0 }, badges: [] };
+  safe(() => { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.best) store = s; });
+  const save = () => safe(() => localStorage.setItem(KEY, JSON.stringify(store)));
+
+  if (typeof Variants !== 'undefined') {
+    Variants.def('exp', '扩展玩法', [['a', '关'], ['b', '开']], 'a');
+    Variants.def('chase', '追击模式', [['a', '自由滑'], ['b', '追击']], 'a');
+  }
+  const on = () => typeof Variants !== 'undefined' && Variants.val && Variants.val.exp === 'b';
+  const chaseOn = () => on() && typeof Variants !== 'undefined' && Variants.val && Variants.val.chase === 'b';
+
+  const st = { prevMode: 'title', prevAir: false, airT: 0, combo: 0, boost: 0, draftT: 0, draftCd: 0,
+    clean: 0, meet: 0, pressure: 0, tasks: [], met: {}, hud: false, el: {},
+    snap: { spd: 0, drop: 0, air: 0, time: 0 } };
+
+  const TASKS = [
+    { id: 'dist', label: '滑行 300 米', tgt: 300, badge: '滑过三百米' },
+    { id: 'clean', label: '干净落地 5 次', tgt: 5, badge: '稳稳落地' },
+    { id: 'meet', label: '偶遇动物 2 次', tgt: 2, badge: '山野同行' }
+  ];
+  const newTasks = () => TASKS.map(t => ({ id: t.id, label: t.label, tgt: t.tgt, badge: t.badge, cur: 0, done: false }));
+
+  function ensureHud() {
+    if (st.hud) return;
+    const hud = document.getElementById('hud'); if (!hud) return;
+    const box = document.createElement('div'); box.id = 'exp-chip';
+    const rowC = document.createElement('div'); rowC.className = 'exp-row'; rowC.id = 'exp-combo';
+    const rowT = document.createElement('div'); rowT.className = 'exp-row'; rowT.id = 'exp-tasks';
+    const rowCh = document.createElement('div'); rowCh.className = 'exp-row exp-chase'; rowCh.id = 'exp-chase';
+    const bar = document.createElement('i'); rowCh.appendChild(bar);
+    box.appendChild(rowC); box.appendChild(rowT); box.appendChild(rowCh); hud.appendChild(box);
+    const css = document.createElement('style');
+    css.textContent = '#exp-chip{position:absolute;left:14px;bottom:64px;z-index:6;display:flex;flex-direction:column;gap:6px;pointer-events:none}'
+      + '#exp-chip .exp-row{font-size:12px;letter-spacing:.08em;color:rgba(244,247,251,.85);text-shadow:0 1px 3px rgba(0,0,0,.55)}'
+      + '#exp-chip .exp-chase{width:120px;height:4px;background:rgba(244,247,251,.18);border-radius:2px;overflow:hidden}'
+      + '#exp-chip .exp-chase i{display:block;height:100%;width:0;background:#ff8a6a;border-radius:2px}';
+    document.head.appendChild(css);
+    st.el.box = box; st.el.combo = rowC; st.el.tasks = rowT; st.el.chase = rowCh; st.el.chaseBar = bar;
+    st.hud = true;
+  }
+
+  function resetRun() {
+    st.combo = 0; st.boost = 0; st.draftT = 0; st.draftCd = 0; st.clean = 0; st.meet = 0;
+    st.pressure = 0; st.tasks = newTasks(); st.met = {};
+    st.snap = { spd: 0, drop: 0, air: 0, time: 0 }; st.prevAir = false; st.airT = 0;
+  }
+
+  function animalList() {
+    const out = [];
+    if (typeof Fauna !== 'undefined' && Fauna.live) for (const a of Fauna.live) if (a && a.pos && a.fade > 0.3) out.push(a);
+    if (typeof Deer !== 'undefined' && Deer.herd) for (const a of Deer.herd) if (a && a.pos) out.push(a);
+    return out;
+  }
+
+  function bumpTask(id, cur) {
+    const t = st.tasks.find(q => q.id === id); if (!t || t.done) return;
+    if (cur != null) t.cur = cur;
+    else if (id === 'clean') t.cur = st.clean;
+    else if (id === 'meet') t.cur = st.meet;
+    else t.cur = Math.floor(Game.dist || 0);
+    if (t.cur >= t.tgt) { t.done = true; if (!store.badges.includes(t.badge)) { store.badges.push(t.badge); save(); } }
+  }
+
+  function persistBest() {
+    const b = store.best;
+    b.spd = Math.max(b.spd, st.snap.spd); b.drop = Math.max(b.drop, st.snap.drop);
+    b.air = Math.max(b.air, st.snap.air); b.time = Math.max(b.time, st.snap.time);
+    save();
+  }
+
+  function caught() {
+    persistBest();
+    try { Game.reset(); Game.mode = 'title'; } catch (e) { console.warn(e); }
+    if (st.el.combo) st.el.combo.textContent = '被雪浪追上了';
+    st.pressure = 0; st.combo = 0; st.boost = 0; Game.boost = 0;
+  }
+
+  function render() {
+    if (!st.hud) return;
+    st.el.combo.textContent = st.combo > 1 ? '连击 ×' + st.combo : '';
+    st.el.tasks.textContent = st.tasks.map(t => (t.done ? '✓ ' : '') + t.label + ' ' + Math.min(t.cur, t.tgt) + '/' + t.tgt).join('　');
+    st.el.chase.style.display = chaseOn() ? '' : 'none';
+    st.el.chaseBar.style.width = Math.round(st.pressure * 100) + '%';
+  }
+
+  function frame(dt) {
+    if (typeof Game === 'undefined' || !Game.s) return;
+    const S = Game.s;
+    ensureHud();
+    const active = on();
+    if (st.hud) st.el.box.hidden = !active;
+
+    if (Game.mode === 'run' && st.prevMode !== 'run') resetRun();
+    st.prevMode = Game.mode;
+    if (!active || Game.mode !== 'run') { Game.boost = 0; return; }
+
+    // 落地分级：landV ≤ LAND_V0(3) 视为干净落地，否则沉重落地打断连击
+    if (S.air) { st.prevAir = true; st.airT += dt; }
+    else if (st.prevAir) {
+      st.prevAir = false;
+      const v = S.landV || 0, clean = v <= 3.0;
+      if (clean) { st.clean++; st.combo++; st.boost = Math.min(2.2, st.boost + 0.9); bumpTask('clean'); }
+      else { st.combo = 0; st.boost = 0; }
+      if (st.airT > st.snap.air) st.snap.air = st.airT;
+      st.airT = 0;
+    }
+
+    // 摔倒打断连击与提速
+    if (S.crash > 0 && (st.combo > 0 || st.boost > 0)) { st.combo = 0; st.boost = 0; }
+
+    // 偶遇计数 + 搭伴加速：擦过动物计入任务，贴近触发短时提速
+    const px = S.p[0], pz = S.p[2];
+    let near = null, nearD = 1e9;
+    for (const a of animalList()) {
+      const d = Math.hypot(a.pos[0] - px, a.pos[2] - pz);
+      const key = (a.K && a.K.id ? a.K.id : 'deer') + ':' + (a.slot != null ? a.slot : (a.i != null ? a.i : a.pos[0].toFixed(1) + '_' + a.pos[2].toFixed(1)));
+      if (d < 6 && !st.met[key]) { st.met[key] = 1; st.meet++; bumpTask('meet'); }
+      if (d < nearD) { nearD = d; near = a; }
+    }
+    st.draftCd = Math.max(0, st.draftCd - dt);
+    if (near && nearD < 2.6 && st.draftCd <= 0) { st.draftT = 1.1; st.draftCd = 5; }
+    st.draftT = Math.max(0, st.draftT - dt);
+
+    // 连击提速衰减；搭伴提速叠加，封顶交给物理接缝
+    st.boost = Math.max(0, st.boost - dt * 0.8);
+    Game.boost = Math.min(2.4, Math.max(st.boost, st.draftT > 0 ? 0.55 : 0));
+
+    bumpTask('dist', Math.floor(Game.dist || 0));
+
+    // 追击模式：雪浪压力随时间、低速、摔倒、沉重落地上升；追上即结束本局
+    if (chaseOn()) {
+      const sp = S.speed || 0;
+      let rate = 0.012 + (sp < 12 ? (12 - sp) * 0.004 : 0);
+      if (S.crash > 0) rate += 0.02;
+      st.pressure = Math.min(1, st.pressure + rate * dt);
+      if (st.pressure >= 1) { caught(); return; }
+    } else st.pressure = Math.max(0, st.pressure - dt * 0.05);
+
+    const kmh = Math.round(Math.hypot(S.v[0], S.v[1], S.v[2]) * 3.6);
+    st.snap.spd = Math.max(st.snap.spd, kmh);
+    st.snap.drop = Math.max(st.snap.drop, Math.round(Game.drop || 0));
+    st.snap.time = Math.max(st.snap.time, Game.runT || 0);
+    persistBest();
+    render();
+  }
+
+  return { frame, store, resetRun, on };
 })();
 
 // ===== 20_director.js =====
@@ -18857,6 +19028,7 @@ function tick(dt, draw) {
   Feel.pass(dt);                                                        // a tree gone by close, untouched: said as an event (`near`) for the next step, where the trees hear it too
   Sound.frame();
   for (const f of App.onTick) f(dt, draw !== false);
+  if (typeof Exp !== 'undefined') try { Exp.frame(dt); } catch (e) { console.warn('exp', e); }
   if (draw !== false) Render.render();
 }
 App.onTick = [];

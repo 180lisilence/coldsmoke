@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 正式签名 | 已生成独立 release keystore，build.gradle 走 release 签名；密钥与口令本地保存、已 gitignore；release 包 apksigner 校验通过 | 已落地（指纹见下） | 证书 DN `CN=ColdSmoke, OU=Dev, O=SnowChunk, L=Jiaozuo, ST=Henan, C=CN`；SHA-256 `3a4b5bc34c6506a84f4577e5139decfea722bd82254a9e6c6c3d7d3b541a9e1b`。**迁移注意**：此前 debug 签名安装的旧版与新签名包签名不一致，不能直接覆盖升级，需卸载后安装，或在更新说明里写明迁移方式 |
 | 更新全流程真机实测 | 代码含弹窗/下载/校验/安装/重试链路 | 未执行 | 需真机，按 `device-test-checklist.md` U1–U12 跑通 |
-| 清单与下载走 HTTPS | 部分落地 | 已移除全局 `usesCleartextTraffic=true`，改用 `network_security_config.xml`，仅放行自有更新服务器 IP 的明文，其余域名默认禁明文。服务端域名 `lizyi.asia` 与 LE 证书已存在，443 已在服务 `/coldsmoke/`（2026-12-03 实测 200）；客户端仍写死 IP 明文，切 TLS 需要一次新构建改 `AppConfig.BASE_URL` 并移除 IP 明文放行段，见 `ip-http-compatibility.md` 第五节 |
+| 清单与下载走 HTTPS | 代码已切换（待真机复核） | `AppConfig.BASE_URL` 已改为 `https://lizyi.asia/coldsmoke/`；`network_security_config.xml` 移除 IP 明文放行段、`base-config cleartextTrafficPermitted="false"`；下载白名单协议收敛为仅 HTTPS；`release.py` 核验走域名 443。`https://lizyi.asia/coldsmoke/version.json`、APK、官网页、`releases.json` 已离线探测 200。旧包内置 IP 明文端点按兼容期保留；真机更新链路仍待 U1–U12 复核 |
 | 隐私与权限说明 | 选择页有「关于与隐私说明」浮层；另建独立隐私政策页 `assets/privacy.html` 与官网 `privacy.html`，说明不采集信息、安装权限用途、更新校验、在线字体渐进增强；官网 footer 挂隐私政策链接 | 已落地 | 公开分发前按目标市场条款再复核文案 |
 
 ## P1 下一阶段解决
@@ -28,6 +28,7 @@
 | 双游戏差异与操作说明 | 已落地 | 选择页补充两版差异、倾斜/拖动转弯与视角/加速/跳跃按钮、静音/全屏按键 |
 | 版本记录页补字段 | 已落地（链路） | releases.json/官网页已补发布时间；新增 `versions.json` 历史归档，按 versionCode 去重累积 size/sha256/日期/签名类型，官网历史版本列表展示短哈希；已录入 1.0、1.0.1 两条已核实种子，后续版本发版自动追加 |
 | 音频解锁提示 | 部分落地 | 选择页已补「首次触摸屏幕后声音解锁」提示；游戏内音频解锁真机表现待验证（游戏脚本为压缩内联，不深改） |
+| 扩展玩法（对标 Ski Safari 拆解） | 已落地（默认关闭） | 新增 `19d_expand.js` 模块：主动起身（摔倒中按跳/加速加快恢复）、落地分级（landV≤3 干净落地）、技巧连击与临时提速、局内三任务与本地徽章、动物搭伴加速、可选追击模式、本地最佳成绩留存；全部走菜单变体开关，默认「关 / 自由滑」，不开不写物理量、不显示 HUD。无容器环境排行榜改为本地留存时长，不提交远端 |
 | 运营与商业模式 | 未执行 | 个人作品可接受；扩大分发前再定差异点与更新节奏 |
 
 > 备注：游戏脚本内引用了 Google Fonts 在线字体，属渐进增强，无网时回退系统衬线字体；画面与声音资源本身均为代码实时生成。
@@ -36,7 +37,7 @@
 
 1. 真机更新流程记录（机型、Android 版本、各失败分支结果）。**阻塞：真机**；U1–U12 代码依据已离线走查，见 `device-test-checklist.md` 第七节。
 2. keystore 与口令在仓库外异地备份（指纹与迁移说明见 `signing-migration.md`，密钥本身不入库）。**本机加密副本已完成**（`key-backup-drill-2026-12-03.md`）；异地第二介质（离线 U 盘/私有云）仍阻塞。
-3. HTTPS 域名与证书方案。**服务端已就绪**（443 200，证书至 2027-02-08）；客户端切 TLS 随 1.1.1 新构建，步骤见 `ip-http-compatibility.md` 第五节。
+3. HTTPS 域名与证书方案。**服务端已就绪**（443 200，证书至 2027-02-08）；客户端代码已切 TLS 域名（见上 P0 行），随本次新构建下发；真机检查更新下载链路待 U1–U12 复核。
 4. 多分辨率选择页/游戏内截图。**阻塞：真机**；选择页静态断点走查见 `compatibility-matrix-static-2026-12-03.md`。
 5. 低端机帧率/发热记录。**阻塞：真机**；版本一首轮 59.3 fps / 224 MB / 34.4 ℃，版本二性能未采。
 6. 隐私政策文案按目标应用市场条款复核。**静态复核已完成**（`privacy-review-static-2026-12-03.md`）；第三方字体点名、SDK 清单表、联系方式等项待上架前按具体市场条款补。
