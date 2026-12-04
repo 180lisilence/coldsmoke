@@ -25,6 +25,7 @@
 | play 可玩路径 | 部署 `/coldsmoke/play/`：选择页 `index.html`（web 版链接改写、壳层隐私表述替换）+ `first.html` + `second.html`；两版游戏远端 SHA-256 与本地一致，HTTP 200 `text/html` |
 | 落地页入口 | 落地页主 CTA「进入网页版」与导航「游玩」指向 `../play/`；选择页隐私浮层链接到 `../official/privacy.html` |
 | 缓存响应头 | nginx `yuzhou.conf` 新增 P0-5 规则：页面/清单 `no-store`，游戏 HTML `max-age=3600, must-revalidate`；`nginx -t` 通过后 reload，回环+公网 12 项复核 PASS；原配置备份 `yuzhou.conf.bak-cache-20261205-050039` |
+| 浏览器无头取证 | headless Chromium/Edge 加载落地页/选择页/两版游戏/隐私页：链路与浮层通过、无未捕获异常、WebGL2 可用；报告与选择页截图存 `docs/server-archive/2026-12-05/`；真机与真实桌面窗口表现仍列入 P1 待验 |
 | 备份 | ECS `/www/wwwroot/updater/backup/weblink-20261205-035938/` 留存转换前 apps/mirror/manifest；本地快照在 `docs/server-archive/2026-12-05/` |
 | 未做 | Service Worker 离线缓存、浏览器多机型/帧率发热/音频解锁真机取证；GitHub 历史 Release 附件作为归档保留，未删除 |
 
@@ -86,7 +87,7 @@
 | P0-3 | 落地页加游玩入口 | ✅ 已落地：CTA「进入网页版」与导航「游玩」指向 `../play/`；APK 下载入口已随渠道停用移除 | 落地页不再提供安装包链接 |
 | P0-4 | 隐私页双端文案拆分 | ✅ 已落地：网页版删除安装权限、更新包校验等 APK 段落；壳内 `assets/privacy.html` 保留原表述 | 两份文案分别对应网页与壳内场景 |
 | P0-5 | 静态响应头与缓存 | ✅ 已落地：落地页/隐私页/选择页 HTML 与 `releases.json` 均 `no-store`；两版游戏 `public, max-age=3600, must-revalidate`；回环与公网响应头复核 PASS，MIME 正确 | 游戏文件名暂未带内容哈希；P1 加指纹后再改长缓存 |
-| P0-6 | 浏览器兼容性静态检查 | 未取证：选择页 WebGL2 预检已复用；触屏/鼠标/键盘绑定已静态核对，桌面与移动浏览器实机表现待验 | 桌面 Chrome/Edge、安卓 Chrome 各打开一次选择页与两版游戏；机型矩阵留待真机 |
+| P0-6 | 浏览器兼容性检查 | 部分取证（headless Chromium/Edge 引擎）：五页 HTTP 200、无未捕获 JS 异常；WebGL2 可用，预检提示未出现；两版游戏画布存在、CSS 铺满视口、GL2 上下文取得；选择页卡片跳转 first/second 成功，隐私浮层可开、政策链接正确；检查更新入口在浏览器下隐藏。遗留：真机/移动浏览器、帧率发热、音频解锁、竖屏布局与画布实际渲染分辨率未取证；版本一外链 Noto Serif SC 字体一次连接重置，已回退系统字体 | 桌面 Chrome/Edge 真实窗口、安卓 Chrome 真机各验一次；机型矩阵仍阻塞真机 |
 
 ### P1 离线与浏览器体验
 
@@ -123,11 +124,11 @@
 
 | 项 | 现状 | 处置 |
 |---|---|---|
-| WebGL2 浏览器/机型兼容 | 选择页已有预检提示；各浏览器 WebGL2 可用性矩阵未取证 | P0 桌面 + 安卓 Chrome 先验一轮；完整机型矩阵仍阻塞真机 |
+| WebGL2 浏览器/机型兼容 | 选择页已有预检提示；headless Chromium/Edge 下 GL2 上下文取得、预检提示未出现；桌面真实窗口与安卓 Chrome 矩阵未取证 | P1 桌面 + 安卓 Chrome 先验一轮；完整机型矩阵仍阻塞真机 |
 | 移动端帧率 / 发热 / 内存 | 仅有安卓壳内一次版本一记录（59.3 fps / 224 MB / 34.4 ℃），版本二未采；浏览器下未测 | P1 补浏览器侧帧率、内存、发热记录，必要时降画质/像素比 |
 | 音频自动播放限制 | 浏览器要求首次交互后解锁音频；现有「首次触摸后解锁」提示待浏览器实测 | P1-3 复核 |
 | 首包体积 | 两版游戏各约 1.7 MB 内联单文件，移动端弱网首屏等待明显 | P1-2/P1-5 评估拆分与缓存 |
-| 字体可达性 | 外链 Google Fonts，国内网络下可能加载慢；已有系统字体回退 | P1-2 自托管子集 |
+| 字体可达性 | 外链 Google Fonts；无头取证中版本一 Noto Serif SC CSS 一次 `ERR_CONNECTION_RESET`，版本二无失败请求；已有系统字体回退 | P1-2 自托管子集 |
 | 真机手感与数值 | 扩展玩法手感、追击/禅模式数值未在真机/浏览器调优 | 阻塞真机，记录进 `device-test-checklist.md` 后续补测 |
 
 ## 八、待拍板事项
