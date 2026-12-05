@@ -26,7 +26,8 @@
 | 落地页入口 | 落地页主 CTA「进入网页版」与导航「游玩」指向 `../play/`；选择页隐私浮层链接到 `../official/privacy.html` |
 | 缓存响应头 | nginx `yuzhou.conf` 新增 P0-5 规则：页面/清单 `no-store`，游戏 HTML `max-age=3600, must-revalidate`；`nginx -t` 通过后 reload，回环+公网 12 项复核 PASS；原配置备份 `yuzhou.conf.bak-cache-20261205-050039` |
 | 浏览器无头取证 | headless Chromium/Edge 加载落地页/选择页/两版游戏/隐私页：链路与浮层通过、无未捕获异常、WebGL2 可用；报告与选择页截图存 `docs/server-archive/2026-12-05/`；真机与真实桌面窗口表现仍列入 P1 待验 |
-| P1/P2 Sweep（2026-12-05） | SW 预缓存上线；字体子集自托管并移除 Google Fonts 外链；三页 OG/canonical/keywords 标签与 sitemap 上线；选择页元信息/本机留存说明固化进 `deploy_play.py` 生成逻辑；远端 5 页 + SW + sitemap + 12 项字体资源复核 PASS；nginx 补字体长缓存、SW `no-cache`、sitemap `no-store`；窄屏 390/360/768 三档无头无横向溢出，选择页堆叠正常；`og-image.png` 1200×630 已上线。遗留：SW https 激活与离线回退、真机音频/全屏/竖屏渲染、帧率发热内存未取证 |
+| P1/P2 Sweep（2026-12-05） | SW 预缓存上线；字体子集自托管并移除 Google Fonts 外链；三页 OG/canonical/keywords 标签与 sitemap 上线；选择页元信息/本机留存说明固化进 `deploy_play.py` 生成逻辑；远端 5 页 + SW + sitemap + 12 项字体资源复核 PASS；nginx 补字体长缓存、SW `no-cache`、sitemap `no-store`；窄屏 390/360/768 三档无头无横向溢出，选择页堆叠正常；`og-image.png` 1200×630 已上线。遗留：真机音频/全屏/竖屏渲染、帧率发热内存未取证 |
+| SW 本机取证（2026-12-05） | `tools/verify_sw_local.py` 在 localhost 安全上下文起本地静态副本，无头 Edge 四段取证 PASS：SW 注册激活、20 项预缓存全部命中、断网二次进入选择页/两版游戏/落地页/隐私页均可从缓存加载、SW 版本号升级后旧 v1 缓存被 activate 清理、无未捕获异常。SW 注册守卫由仅 `https:` 放宽为「https 或 localhost/127.0.0.1 回环」；预缓存补 `./official/` 目录索引与 `./releases.json`。线上 http IP 直连仍不注册 SW（符合安全上下文预期）；真机浏览器下的 SW 激活与离线表现仍待真机复核 |
 | 备份 | ECS `/www/wwwroot/updater/backup/weblink-20261205-035938/` 留存转换前 apps/mirror/manifest；本地快照在 `docs/server-archive/2026-12-05/` |
 | 未做 | SW 在 https 域名下的实际激活与离线回退、浏览器多机型/帧率发热/音频解锁/竖屏真机取证；GitHub 历史 Release 附件作为归档保留，未删除 |
 
@@ -94,7 +95,7 @@
 
 | 序号 | 事项 | 说明 | 依赖 |
 |---|---|---|---|
-| P1-1 | Service Worker 预缓存 | ✅ 已上线：`website/sw.js` 预缓存落地页/隐私页/选择页/两版游戏与自托管字体切片；同源 GET stale-while-revalidate，跨域 GitHub API 不缓存；仅 https 安全上下文注册，http 内网直连跳过；install skipWaiting、activate 清旧缓存。远端 `/coldsmoke/sw.js` 200 `application/javascript`，`no-cache, must-revalidate`；SW 实际激活与离线回退需在 https 域名浏览器再验一次 | P0 站点结构稳定 |
+| P1-1 | Service Worker 预缓存 | ✅ 已上线并本机取证：`website/sw.js` 预缓存落地页/隐私页/选择页/两版游戏/`releases.json` 与自托管字体切片；同源 GET stale-while-revalidate，跨域 GitHub API 不缓存；安全上下文（https 或 localhost 回环）注册，http 内网直连跳过；install skipWaiting、activate 清旧缓存。localhost 无头验证：注册激活、20 项预缓存命中、断网五页可加载、v1 旧缓存清理均 PASS（报告 `docs/server-archive/2026-12-05/sw-local-probe.json`）。线上 https 真机浏览器下的 SW 激活与离线表现仍待真机复核 | P0 站点结构稳定 |
 | P1-2 | 字体自托管或子集化 | ✅ 已上线：Jost / Cormorant Garamond / Noto Serif SC 子集落在 `website/fonts/`（3 个 CSS + 9 个 woff2，共约 203 KB）；两版游戏外链 Google Fonts 改为本地 `../fonts/*.css`；Noto 子集字形沿用游戏内固定串；无网回退系统字体逻辑保留。远端 12 项字体资源 200（CSS `text/css`、woff2 `font/woff2`），长缓存 `max-age=31536000, immutable`；复核两版游戏无 `fonts.googleapis/gstatic` 引用 | 字体体积与首屏体积权衡 |
 | P1-3 | 浏览器全屏与音频适配 | 静态复核通过：全屏走标准 Fullscreen API（`fullscreenEnabled` 守卫、`exitFullscreen().catch()`、orientation.lock 包 try/catch）；AudioContext 带 `webkitAudioContext` 回退，`unlock()` 在出发手势内调用并 `resume()`，切后台 suspend、回前台 resume；按键用 `e.code`（KeyM 静音、KeyF 全屏）。遗留：真机音频解锁、移动端全屏/竖屏锁待真机取证 | 需桌面 + 移动浏览器各验一次 |
 | P1-4 | 竖屏/窄屏与安全区 | ✅ 无头复核完成：390×844、360×640、768×1024 三档视口下五页均无横向溢出；选择页窄屏正确切为 `column` 上下堆叠（截图 `docs/server-archive/2026-12-05/选择页-窄屏390.png`）；两版游戏画布 CSS 铺满视口。遗留：SwiftShader 软渲染下后备缓冲 300×150，真机竖屏画布实际渲染分辨率、安全区避让与触摸手感仍待真机取证 | 多分辨率截图取证 |
@@ -106,7 +107,7 @@
 | 序号 | 事项 | 说明 | 前置条件 |
 |---|---|---|---|
 | P2-1 | 可选联网排行榜 | 匿名标识 + 远端接口，本地先存成绩再上报；双榜（极速/时长）；隐私政策同步说明采集范围。**不做则继续纯本地留存** | P0/P1 体验稳定后再评估；需后端接口与合规复核 |
-| P2-2 | 直达分享链接 | 两版游戏直链本就可用（`/play/first.html`、`/play/second.html`）；落地页/选择页/隐私页 OG type/title/description/url 已上线并复核 PASS；`og-image.png`（1200×630，深色山景+品牌暖阳）已随站点托管，三页均引用，长缓存 immutable | 游戏内参数读取入口确认 |
+| P2-2 | 直达分享链接 | 两版游戏直链本就可用（`/play/first.html`、`/play/second.html`）；落地页/选择页/隐私页 OG type/title/description/url 已上线并复核 PASS；`og-image.png`（1200×630，深色山景+品牌暖阳）已随站点托管，三页均引用，长缓存 immutable。参数入口已核实：`?seed=<n>` / `#seed-<n>` 指定同一座山，`?lang=`、`?quality=`、`?v-<n>=`、`?wx=`、`?manual=` 均可读；两版同构 | 游戏内参数读取入口确认 |
 | P2-3 | ~~APK 壳层取舍~~ | **已决定：停用壳层，只留网页版**（2026-12-05）；壳层源码与历史归档保留，不再裁剪改造 | 已闭环 |
 | P2-4 | 站点元信息 | ✅ 已上线：三页 title/description/keywords/theme-color/canonical/OG 标签远端复核 PASS；`website/sitemap.xml` 5 条 URL 200 `text/xml`；标签输出与直链可达 | 扩大分发前 |
 

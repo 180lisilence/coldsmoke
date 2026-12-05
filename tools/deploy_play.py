@@ -79,14 +79,16 @@ REPLACEMENTS = [
     <div class="ctrl" style="margin-top:2px">成绩、徽章与变体开关保存在当前浏览器本机，不上传服务器。</div>
   </div>""",
     ),
-    # P1-1：选择页注册 Service Worker（仅安全上下文）
+    # P1-1：选择页注册 Service Worker（仅安全上下文：https 或 localhost 回环调试）
     (
         '</body>',
         """  <script>
-  /* P1-1 Service Worker：仅 https 安全上下文注册；http 内网直连自动跳过 */
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  /* P1-1 Service Worker：仅安全上下文注册；http 内网直连自动跳过 */
+  (function () {
+    var secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (!('serviceWorker' in navigator) || !secure) return;
     navigator.serviceWorker.register('../sw.js').catch(function () {});
-  }
+  })();
   </script>
 </body>""",
     ),

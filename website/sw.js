@@ -11,12 +11,14 @@
 var CACHE = 'coldsmoke-sw-v1';
 
 var PRECACHE = [
+  './official/',
   './official/index.html',
   './official/privacy.html',
   './play/',
   './play/index.html',
   './play/first.html',
   './play/second.html',
+  './releases.json',
   './fonts/jost.css',
   './fonts/cormorant.css',
   './fonts/noto-serif-sc.css',

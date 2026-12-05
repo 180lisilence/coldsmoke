@@ -203,9 +203,10 @@ footer{border-top:1px solid var(--line);padding:26px 0 46px;color:var(--sub);fon
 })();
 </script>
 <script>
-/* P1-1 Service Worker：仅 https 安全上下文注册；http 内网直连自动跳过 */
+/* P1-1 Service Worker：仅安全上下文注册（https 或 localhost 回环调试）；http 内网直连自动跳过 */
 (function () {
-  if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+  var secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!('serviceWorker' in navigator) || !secure) return;
   navigator.serviceWorker.register('../sw.js').catch(function () {});
 })();
 </script>
