@@ -62,8 +62,8 @@ def main():
 
     # 上传网页页
     ssh(c, "mkdir -p %s/official" % SITE_DIR)
-    sftp.put(str(WEB / "index.html"), "%s/official/index.html" % SITE_DIR)
-    sftp.put(str(WEB / "privacy.html"), "%s/official/privacy.html" % SITE_DIR)
+    sftp.put(str(WEB / "official" / "index.html"), "%s/official/index.html" % SITE_DIR)
+    sftp.put(str(WEB / "official" / "privacy.html"), "%s/official/privacy.html" % SITE_DIR)
     print("[web] official/index.html + privacy.html uploaded")
 
     # 退役 APK 与 APK 清单

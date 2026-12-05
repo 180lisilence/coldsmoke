@@ -228,14 +228,14 @@ def step_inbox(c, apk, ver_name, ver_code, note):
 
 # ---------------- 步骤 5：官网下载/更新记录页 ----------------
 def step_web(c):
-    page = WEBSITE_DIR / "index.html"
+    page = WEBSITE_DIR / "official" / "index.html"
     if not page.is_file():
-        record("web", "FAIL", "缺少 website/index.html")
+        record("web", "FAIL", "缺少 website/official/index.html")
         return
     sftp = c.open_sftp()
     ssh_run(c, "mkdir -p %s/official" % SITE_DIR)
     sftp.put(str(page), "%s/official/index.html" % SITE_DIR)
-    priv = WEBSITE_DIR / "privacy.html"
+    priv = WEBSITE_DIR / "official" / "privacy.html"
     if priv.is_file():
         sftp.put(str(priv), "%s/official/privacy.html" % SITE_DIR)
     sftp.close()

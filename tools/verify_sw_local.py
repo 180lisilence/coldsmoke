@@ -45,8 +45,8 @@ def build_local_site():
     (SITE / "official").mkdir()
     (SITE / "play").mkdir()
     # 落地页 / 隐私页
-    shutil.copy(WEB / "index.html", SITE / "official" / "index.html")
-    shutil.copy(WEB / "privacy.html", SITE / "official" / "privacy.html")
+    shutil.copy(WEB / "official" / "index.html", SITE / "official" / "index.html")
+    shutil.copy(WEB / "official" / "privacy.html", SITE / "official" / "privacy.html")
     # 选择页（复用 deploy_play 生成逻辑）
     import importlib.util
     spec = importlib.util.spec_from_file_location("deploy_play", ROOT / "tools" / "deploy_play.py")
@@ -63,13 +63,17 @@ def build_local_site():
     shutil.copy(WEB / "og-image.png", SITE / "og-image.png")
     fonts_dst = SITE / "fonts"
     shutil.copytree(WEB / "fonts", fonts_dst)
-    # releases.json：本地无源码副本，取远端现有清单；取不到则写空清单，不阻塞 SW 验证
-    try:
-        with urllib.request.urlopen(SITE_URL + "/releases.json", timeout=15) as r:
-            (SITE / "releases.json").write_bytes(r.read())
-    except Exception as e:
-        (SITE / "releases.json").write_text('{"items": []}', encoding="utf-8")
-        print("[warn] releases.json 远端不可达，写空清单：", e)
+    # releases.json：优先本地源码副本；本地缺失再取远端现有清单，取不到则写空清单，不阻塞 SW 验证
+    local_rel = WEB / "releases.json"
+    if local_rel.is_file():
+        shutil.copy(local_rel, SITE / "releases.json")
+    else:
+        try:
+            with urllib.request.urlopen(SITE_URL + "/releases.json", timeout=15) as r:
+                (SITE / "releases.json").write_bytes(r.read())
+        except Exception as e:
+            (SITE / "releases.json").write_text('{"items": []}', encoding="utf-8")
+            print("[warn] releases.json 远端不可达，写空清单：", e)
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

@@ -27,9 +27,12 @@ android-app/                 安卓壳源码（历史归档，不再发版）
     assets/privacy.html       壳内隐私页
     java/com/snowychunk/coldsmoke/  壳层 Activity / 更新检查 / Provider
 website/                      静态站点源码
-  index.html                 落地页
-  privacy.html               网页隐私页
+  official/index.html        落地页
+  official/privacy.html      网页隐私页
   play/index.html            版本选择页（deploy_play.py 生成留存）
+  play/first.html            版本一游戏（与 assets/games/first.html 同源）
+  play/second.html           版本二游戏（与 assets/games/second.html 同源）
+  releases.json              更新记录清单（本地源码副本）
   sw.js                      Service Worker 离线预缓存
   sitemap.xml                站点地图
   og-image.png               社交分享图 1200×630
