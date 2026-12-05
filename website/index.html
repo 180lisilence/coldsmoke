@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>雪迹 Cold Smoke · 雪山滑行小游戏</title>
 <meta name="description" content="雪迹 Cold Smoke 是一款 WebGL 雪山滑行小游戏，浏览器打开即玩，内置两个版本；无账号、无广告、无内购。">
+<meta name="keywords" content="雪迹,Cold Smoke,雪山滑行,WebGL,小游戏,网页游戏,滑雪">
+<meta name="theme-color" content="#05080d">
+<link rel="canonical" href="https://lizyi.asia/coldsmoke/official/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="雪迹 Cold Smoke">
+<meta property="og:title" content="雪迹 Cold Smoke · 雪山滑行小游戏">
+<meta property="og:description" content="WebGL 雪山滑行小游戏，浏览器打开即玩，两个版本可切换；无账号、无广告、无内购。">
+<meta property="og:url" content="https://lizyi.asia/coldsmoke/official/">
 <style>
 :root{
   --bg:#05080d; --card:#10151c; --line:#222a33; --text:#f4f7fb; --sub:rgba(244,247,251,.66);
@@ -79,7 +87,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 46px;color:var(--sub);fon
 
   <section id="features">
     <h2>内容</h2>
-    <div class="section-sub">两个版本均为本地单文件游戏；字体在线时增强，无网回退系统字体</div>
+    <div class="section-sub">两个版本均为本地单文件游戏；字体随站点自托管，无网回退系统字体</div>
     <div class="grid">
       <div class="card"><h3>版本一</h3><p>2026snowfirst，代码实时生成的雪山滑行场景。</p></div>
       <div class="card"><h3>版本二</h3><p>2026snowsecond，同一座山的另一版表现。</p></div>
@@ -188,6 +196,13 @@ footer{border-top:1px solid var(--line);padding:26px 0 46px;color:var(--sub);fon
             '完整版本列表见源码仓库 Releases</span></div>';
         });
     });
+})();
+</script>
+<script>
+/* P1-1 Service Worker：仅 https 安全上下文注册；http 内网直连自动跳过 */
+(function () {
+  if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+  navigator.serviceWorker.register('../sw.js').catch(function () {});
 })();
 </script>
 </body>

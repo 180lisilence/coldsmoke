@@ -49,7 +49,42 @@ REPLACEMENTS = [
         <p>网络状态权限：仅用于判断当前是否联网，以决定是否检查更新或加载在线字体；不读取网络身份或通信内容。</p>""",
         """        <p>本作为网页小游戏，画面与声音由代码实时生成；成绩、徽章与变体开关保存在当前浏览器本机，不上传服务器。</p>
         <p>不注册账号，不收集个人信息，不接入统计、广告、支付或第三方账号 SDK。</p>
-        <p>网络仅用于加载网页资源与在线字体增强；无网络时自动回退系统字体。</p>""",
+        <p>网络仅用于加载网页资源（字体随站点自托管）；无网络时自动回退系统字体。</p>""",
+    ),
+    # P2-2/P2-4：选择页 SEO/OG 元信息
+    (
+        '<title>雪迹 Cold Smoke</title>',
+        """  <title>选择版本 · 雪迹 Cold Smoke</title>
+  <meta name="description" content="选择雪迹 Cold Smoke 的版本一开始游玩：版本一雪山滑行场景，版本二同一座山的另一版表现；成绩保存在本机浏览器。">
+  <meta name="keywords" content="雪迹,Cold Smoke,雪山滑行,WebGL,小游戏,版本选择">
+  <meta name="theme-color" content="#05080d">
+  <link rel="canonical" href="https://lizyi.asia/coldsmoke/play/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="雪迹 Cold Smoke">
+  <meta property="og:title" content="选择版本 · 雪迹 Cold Smoke">
+  <meta property="og:description" content="WebGL 雪山滑行小游戏，浏览器打开即玩；成绩、徽章与变体开关保存在本机浏览器。">
+  <meta property="og:url" content="https://lizyi.asia/coldsmoke/play/">""",
+    ),
+    # P1-6：版本卡片下方补本机留存说明
+    (
+        """      <div class="d">2026snowsecond · 同一座山的另一版表现，可换山 seed 与视角。</div>
+    </a>
+  </div>""",
+        """      <div class="d">2026snowsecond · 同一座山的另一版表现，可换山 seed 与视角。</div>
+    </a>
+    <div class="ctrl" style="margin-top:2px">成绩、徽章与变体开关保存在当前浏览器本机，不上传服务器。</div>
+  </div>""",
+    ),
+    # P1-1：选择页注册 Service Worker（仅安全上下文）
+    (
+        '</body>',
+        """  <script>
+  /* P1-1 Service Worker：仅 https 安全上下文注册；http 内网直连自动跳过 */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('../sw.js').catch(function () {});
+  }
+  </script>
+</body>""",
     ),
 ]
 
@@ -88,7 +123,7 @@ def main():
     c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
     c.connect(HOST, 22, USER, key_filename=KEY, timeout=20)
     sftp = c.open_sftp()
-    ssh(c, "mkdir -p %s" % PLAY_DIR)
+    ssh(c, "mkdir -p %s %s/fonts" % (PLAY_DIR, SITE_DIR))
 
     uploads = [
         (str(sel_local), PLAY_DIR + "/index.html"),
@@ -96,7 +131,11 @@ def main():
         (str(ASSETS / "games" / "second.html"), PLAY_DIR + "/second.html"),
         (str(WEB / "index.html"), SITE_DIR + "/official/index.html"),
         (str(WEB / "privacy.html"), SITE_DIR + "/official/privacy.html"),
+        (str(WEB / "sw.js"), SITE_DIR + "/sw.js"),
+        (str(WEB / "sitemap.xml"), SITE_DIR + "/sitemap.xml"),
     ]
+    for f in sorted((WEB / "fonts").iterdir()):
+        uploads.append((str(f), SITE_DIR + "/fonts/" + f.name))
     for local, remote in uploads:
         sftp.put(local, remote)
         print("[upload] %s" % remote)
@@ -109,6 +148,10 @@ def main():
         ("版本二", SITE_URL + "/play/second.html", 200),
         ("落地页", SITE_URL + "/official/index.html", 200),
         ("隐私页", SITE_URL + "/official/privacy.html", 200),
+        ("SW", SITE_URL + "/sw.js", 200),
+        ("sitemap", SITE_URL + "/sitemap.xml", 200),
+        ("字体CSS", SITE_URL + "/fonts/jost.css", 200),
+        ("字体切片", SITE_URL + "/fonts/jost-0.woff2", 200),
     ]
     for label, url, expect in checks:
         st, ct, cl = http_head(url)

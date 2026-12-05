@@ -1,0 +1,24 @@
+@font-face {
+  font-family: 'Noto Serif SC';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url(./noto-serif-sc-0.woff2) format('woff2');
+  unicode-range: U+4e00, U+4e0b, U+4e0e, U+4e2a, U+4eba, U+4f0f, U+4f5c, U+5076, U+5168, U+51fa, U+5230, U+53d1, U+53f0, U+56de, U+5761, U+58f0, U+5927, U+5929, U+5bf9, U+5c4f, U+5c71, U+5ea7, U+5f00, U+5f80, U+6362, U+64cd, U+65e5, U+660e, U+672c, U+6797, U+6811, U+69fd, U+6bb5, U+6bd4, U+6c14, U+6df1, U+6ed1, U+7248, U+76f4, U+7c89, U+7ee7, U+7eed, U+7f6e, U+810a, U+8272, U+83c7, U+843d, U+8611, U+89c6, U+89d2, U+8bbe, U+8bf4, U+8d77, U+8def, U+8df3, U+8ff9, U+9047, U+9614, U+9661, U+96ea, U+97f3, U+9876, U+ff0c;
+}
+@font-face {
+  font-family: 'Noto Serif SC';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./noto-serif-sc-0.woff2) format('woff2');
+  unicode-range: U+4e00, U+4e0b, U+4e0e, U+4e2a, U+4eba, U+4f0f, U+4f5c, U+5076, U+5168, U+51fa, U+5230, U+53d1, U+53f0, U+56de, U+5761, U+58f0, U+5927, U+5929, U+5bf9, U+5c4f, U+5c71, U+5ea7, U+5f00, U+5f80, U+6362, U+64cd, U+65e5, U+660e, U+672c, U+6797, U+6811, U+69fd, U+6bb5, U+6bd4, U+6c14, U+6df1, U+6ed1, U+7248, U+76f4, U+7c89, U+7ee7, U+7eed, U+7f6e, U+810a, U+8272, U+83c7, U+843d, U+8611, U+89c6, U+89d2, U+8bbe, U+8bf4, U+8d77, U+8def, U+8df3, U+8ff9, U+9047, U+9614, U+9661, U+96ea, U+97f3, U+9876, U+ff0c;
+}
+@font-face {
+  font-family: 'Noto Serif SC';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./noto-serif-sc-0.woff2) format('woff2');
+  unicode-range: U+4e00, U+4e0b, U+4e0e, U+4e2a, U+4eba, U+4f0f, U+4f5c, U+5076, U+5168, U+51fa, U+5230, U+53d1, U+53f0, U+56de, U+5761, U+58f0, U+5927, U+5929, U+5bf9, U+5c4f, U+5c71, U+5ea7, U+5f00, U+5f80, U+6362, U+64cd, U+65e5, U+660e, U+672c, U+6797, U+6811, U+69fd, U+6bb5, U+6bd4, U+6c14, U+6df1, U+6ed1, U+7248, U+76f4, U+7c89, U+7ee7, U+7eed, U+7f6e, U+810a, U+8272, U+83c7, U+843d, U+8611, U+89c6, U+89d2, U+8bbe, U+8bf4, U+8d77, U+8def, U+8df3, U+8ff9, U+9047, U+9614, U+9661, U+96ea, U+97f3, U+9876, U+ff0c;
+}

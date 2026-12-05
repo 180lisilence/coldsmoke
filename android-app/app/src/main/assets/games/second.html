@@ -467,10 +467,10 @@ body { background: var(--ink); color: var(--snow); overflow: hidden; overscroll-
 // type: fetched without holding up the page; the system's own faces stand in until (or unless) it arrives
 (() => {
   const add = href => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; (document.head || document.documentElement).appendChild(l); };
-  add('https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap');
-  // (in English the lines set in Song are set in a light Latin serif instead: fetched always, a few kilobytes, so a switch of language has it ready)
-  add('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500;700&display=swap');
-  add('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500;700&display=swap&text=' + encodeURIComponent('雪迹出发一个人，座山直往下开阔大坡陡树林起伏雪槽跳台深粉脊蘑菇日落继续滑天色与气视角路段偶遇换操作说明声音全屏回到顶版本对比设置'));
+  add('../fonts/jost.css');
+  // (Latin serif for Song-set lines: self-hosted subset, a few kilobytes, so a switch of language has it ready)
+  add('../fonts/cormorant.css');
+  add('../fonts/noto-serif-sc.css');
 })();
 
 // ===== 00_util.js =====

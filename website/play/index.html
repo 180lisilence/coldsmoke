@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>雪迹 Cold Smoke</title>
+  <title>选择版本 · 雪迹 Cold Smoke</title>
+  <meta name="description" content="选择雪迹 Cold Smoke 的版本一开始游玩：版本一雪山滑行场景，版本二同一座山的另一版表现；成绩保存在本机浏览器。">
+  <meta name="keywords" content="雪迹,Cold Smoke,雪山滑行,WebGL,小游戏,版本选择">
+  <meta name="theme-color" content="#05080d">
+  <link rel="canonical" href="https://lizyi.asia/coldsmoke/play/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="雪迹 Cold Smoke">
+  <meta property="og:title" content="选择版本 · 雪迹 Cold Smoke">
+  <meta property="og:description" content="WebGL 雪山滑行小游戏，浏览器打开即玩；成绩、徽章与变体开关保存在本机浏览器。">
+  <meta property="og:url" content="https://lizyi.asia/coldsmoke/play/">
 <style>
   :root { color-scheme: dark; --ink:#05080d; --snow:#f4f7fb; --dim:rgba(244,247,251,.66); --hair:rgba(244,247,251,.22); --sun:#ffd08a; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -74,6 +83,7 @@
       <div class="h"><span class="sun">●</span> 版本二</div>
       <div class="d">2026snowsecond · 同一座山的另一版表现，可换山 seed 与视角。</div>
     </a>
+    <div class="ctrl" style="margin-top:2px">成绩、徽章与变体开关保存在当前浏览器本机，不上传服务器。</div>
   </div>
 
   <div class="mask" id="mask">
@@ -85,7 +95,7 @@
       <div class="body">
         <p>本作为网页小游戏，画面与声音由代码实时生成；成绩、徽章与变体开关保存在当前浏览器本机，不上传服务器。</p>
         <p>不注册账号，不收集个人信息，不接入统计、广告、支付或第三方账号 SDK。</p>
-        <p>网络仅用于加载网页资源与在线字体增强；无网络时自动回退系统字体。</p>
+        <p>网络仅用于加载网页资源（字体随站点自托管）；无网络时自动回退系统字体。</p>
       </div>
       <div class="foot">
         <a class="close" href="../official/privacy.html">查看完整隐私政策 →</a>
@@ -112,6 +122,12 @@
     document.getElementById('closePrivacy').addEventListener('click', function () { mask.classList.remove('on'); });
     document.getElementById('closePrivacy2').addEventListener('click', function () { mask.classList.remove('on'); });
     mask.addEventListener('click', function (e) { if (e.target === mask) mask.classList.remove('on'); });
+  </script>
+  <script>
+  /* P1-1 Service Worker：仅 https 安全上下文注册；http 内网直连自动跳过 */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('../sw.js').catch(function () {});
+  }
   </script>
 </body>
 </html>
