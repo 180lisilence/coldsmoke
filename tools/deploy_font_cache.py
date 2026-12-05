@@ -49,11 +49,21 @@ NEW_BLOCK = (
     "        }\n"
 )
 
+OG_MARK = "# P1 og-image cache"
+OG_BLOCK = (
+    "\n"
+    "        # P1 og-image cache: 分享图内容固定，长缓存\n"
+    "        location ~ ^/coldsmoke/og-image\\.png$ {\n"
+    "            add_header Cache-Control 'public, max-age=31536000, immutable' always;\n"
+    "        }\n"
+)
+
 CHECK_PATHS = [
     ("字体 CSS", "/fonts/jost.css", "max-age=31536000"),
     ("字体切片", "/fonts/jost-0.woff2", "immutable"),
     ("SW", "/sw.js", "no-cache"),
     ("sitemap", "/sitemap.xml", "no-store"),
+    ("og-image", "/og-image.png", "immutable"),
 ]
 
 
@@ -118,6 +128,31 @@ def main():
         print("[nginx] 校验通过")
         ssh(c, "nginx -s reload")
         print("[nginx] 已 reload")
+
+    # og-image 长缓存（幂等第二块）
+    with sftp.open(CONF, "r") as f:
+        conf = f.read().decode("utf-8")
+    if OG_MARK not in conf:
+        sitemap_anchor = (
+            "        location ~ ^/coldsmoke/sitemap\\.xml$ {\n"
+            "            add_header Cache-Control 'no-store' always;\n"
+            "            add_header Content-Type 'text/xml; charset=utf-8' always;\n"
+            "        }\n"
+        )
+        if sitemap_anchor not in conf:
+            raise SystemExit("未找到 sitemap 规则锚点，配置结构已变化，中止")
+        backup_bytes = conf.encode("utf-8")
+        new_conf = conf.replace(sitemap_anchor, sitemap_anchor + OG_BLOCK, 1)
+        with sftp.open(CONF, "w") as f:
+            f.write(new_conf.encode("utf-8"))
+        out, err = ssh(c, "nginx -t 2>&1")
+        if "test is successful" not in (out + err):
+            print("[rollback] og-image 规则 nginx -t 失败：%s" % (out + err))
+            sftp.open(CONF, "w").write(backup_bytes)
+            c.close()
+            raise SystemExit(1)
+        ssh(c, "nginx -s reload")
+        print("[nginx] og-image 规则已 reload")
 
     for label, path, expect in CHECK_PATHS:
         st, cc = remote_header(c, path, "Cache-Control")

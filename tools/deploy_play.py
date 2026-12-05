@@ -63,7 +63,11 @@ REPLACEMENTS = [
   <meta property="og:site_name" content="雪迹 Cold Smoke">
   <meta property="og:title" content="选择版本 · 雪迹 Cold Smoke">
   <meta property="og:description" content="WebGL 雪山滑行小游戏，浏览器打开即玩；成绩、徽章与变体开关保存在本机浏览器。">
-  <meta property="og:url" content="https://lizyi.asia/coldsmoke/play/">""",
+  <meta property="og:url" content="https://lizyi.asia/coldsmoke/play/">
+  <meta property="og:image" content="https://lizyi.asia/coldsmoke/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">""",
     ),
     # P1-6：版本卡片下方补本机留存说明
     (
@@ -133,6 +137,7 @@ def main():
         (str(WEB / "privacy.html"), SITE_DIR + "/official/privacy.html"),
         (str(WEB / "sw.js"), SITE_DIR + "/sw.js"),
         (str(WEB / "sitemap.xml"), SITE_DIR + "/sitemap.xml"),
+        (str(WEB / "og-image.png"), SITE_DIR + "/og-image.png"),
     ]
     for f in sorted((WEB / "fonts").iterdir()):
         uploads.append((str(f), SITE_DIR + "/fonts/" + f.name))

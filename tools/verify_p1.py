@@ -69,6 +69,13 @@ def main():
     sm = get("/sitemap.xml")
     print("  sitemap 5 条 URL:", "PASS" if sm.count("<loc>") == 5 else "FAIL", sm.count("<loc>"))
 
+    st, ct, cl = head("/og-image.png")
+    ok = st == 200 and (ct or "").startswith("image/png")
+    print("  og-image.png", st, ct, cl, "PASS" if ok else "FAIL")
+    for name, body in (("落地页", landing), ("选择页", sel), ("隐私页", bodies["隐私页"])):
+        has = 'og:image" content="https://lizyi.asia/coldsmoke/og-image.png"' in body
+        print("  %s og:image 引用 %s" % (name, "PASS" if has else "FAIL"))
+
 
 if __name__ == "__main__":
     main()
