@@ -1,0 +1,53 @@
+{
+  "base": "http://59.110.105.227:8081/coldsmoke",
+  "time": "2026-12-05T16:08:14.721798",
+  "steps": [
+    {
+      "step": "选择页状态",
+      "checkverDisplay": "none",
+      "glwarnDisplay": "none",
+      "cards": [
+        {
+          "text": "● 版本一\n      2026snowfirs",
+          "href": "first.html"
+        },
+        {
+          "text": "● 版本二\n      2026snowseco",
+          "href": "second.html"
+        }
+      ],
+      "title": "选择版本 · 雪迹 Cold Smoke"
+    },
+    {
+      "step": "版本一跳转",
+      "url": "/coldsmoke/play/first.html",
+      "canvas": true,
+      "w": 300,
+      "h": 150,
+      "cw": 1280,
+      "ch": 720,
+      "gl2": true,
+      "text": "雪迹\nCOLD SMOKE\n调光"
+    },
+    {
+      "step": "版本二跳转",
+      "url": "/coldsmoke/play/second.html",
+      "canvas": true,
+      "w": 300,
+      "h": 150,
+      "cw": 1280,
+      "ch": 720,
+      "gl2": true,
+      "text": "雪迹\nCOLD SMOKE\n林子里有鹿"
+    },
+    {
+      "step": "隐私浮层",
+      "maskOn": true,
+      "privacyHref": "../official/privacy.html"
+    },
+    {
+      "step": "未捕获异常",
+      "pageErrors": []
+    }
+  ]
+}

@@ -2,22 +2,16 @@ android-app/.gradle/
 android-app/app/build/
 android-app/build/
 android-app/local.properties
-dist/**/*.apk
-dist/*.png
+
 tools/__pycache__/
 *.pyc
-
-*.log
 android-app/build-log.txt
 
-# 签名密钥与本地签名配置，禁止入库
+# 签名密钥与本地签名配置，禁止入库（公开仓库）
 android-app/app/keystore/
 *.jks
 *.keystore
 keystore.properties
-screenshots/preview-*
-screenshots/crop-*
-screenshots/sf-latency*
 
-# 服务器清单/注册表本机备份（含共享市场注册表，不入库）
-docs/server-archive/
+# 构建中间产物不入库（历史安装包归档在 dist/ 保留）
+# 文档、发布日志、服务器归档快照、截图随仓库保存

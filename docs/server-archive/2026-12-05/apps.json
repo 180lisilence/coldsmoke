@@ -1,0 +1,181 @@
+{
+  "cn.ccspeed": {
+    "name": "CC加速器",
+    "no": 70
+  },
+  "com.fd.lovekeyboard": {
+    "no": 994,
+    "name": "Lovekey"
+  },
+  "com.haprunner": {
+    "name": "HAP 运行器",
+    "no": 4
+  },
+  "com.heima.cloudmusic": {
+    "category": "影音娱乐",
+    "developer": "heima",
+    "name": "黑马云音乐",
+    "no": 14,
+    "summary": "鸿蒙本地音乐播放器：17 首内置曲目、歌单左滑删除、每日推荐与全屏封面",
+    "tags": [
+      "音乐",
+      "播放器",
+      "鸿蒙"
+    ]
+  },
+  "com.kmxs.reader": {
+    "no": 997,
+    "name": "七猫免费小说"
+  },
+  "com.lerist.andvm": {
+    "name": "AndVM",
+    "no": 992
+  },
+  "com.licenseinjector.app": {
+    "name": "卡密工具箱",
+    "no": 999
+  },
+  "com.microsoft.emmx": {
+    "name": "Edge",
+    "no": 107
+  },
+  "com.playful.loadingbars": {
+    "no": 12,
+    "name": "像素加载动画"
+  },
+  "com.qqstyle.im": {
+    "name": "云烨",
+    "no": 8
+  },
+  "com.shawn.nfcwriter": {
+    "no": 995,
+    "name": "NFC Writer"
+  },
+  "com.skinchat.app": {
+    "name": "云叙",
+    "no": 5
+  },
+  "com.snowychunk.coldsmoke": {
+    "no": 6,
+    "name": "雪迹 Cold Smoke",
+    "category": "游戏",
+    "developer": "SnowChunk",
+    "summary": "WebGL 雪山滑行小游戏网页落地页：双版本介绍、更新记录与历史校验值；游戏本体部署后可在浏览器直接游玩。",
+    "tags": [
+      "游戏",
+      "WebGL",
+      "滑行"
+    ]
+  },
+  "com.updater.app": {
+    "name": "云深不知处",
+    "no": 99
+  },
+  "com.webtoapp": {
+    "name": "WebToApp",
+    "no": 996
+  },
+  "com.workbuddy.app": {
+    "name": "工匣子",
+    "no": 10
+  },
+  "com.yunget.app": {
+    "name": "云取",
+    "no": 998
+  },
+  "com.yunke.ainote": {
+    "name": "云笺",
+    "no": 2
+  },
+  "com.yunlu.kongjian": {
+    "name": "云麓空间",
+    "no": 7
+  },
+  "com.yunluhezi.maxcrit": {
+    "no": 3,
+    "name": "重生之满级暴击"
+  },
+  "com.yunxu.cleaner": {
+    "name": "云叙清理助手",
+    "no": 13
+  },
+  "com.yuzhou.app": {
+    "name": "语舟",
+    "no": 1
+  },
+  "com.releasego.app": {
+    "no": 100,
+    "name": "Github加速"
+  },
+  "moe.shizuku.privileged.api": {
+    "no": 101,
+    "name": "Shizuku"
+  },
+  "com.valvesoftware.android.steam.community": {
+    "no": 104,
+    "name": "Steam"
+  },
+  "com.qksyih.fuo": {
+    "no": 106,
+    "name": "TunNet"
+  },
+  "x2610.xiaoshushu02.com": {
+    "no": 102,
+    "name": "小黄书OV"
+  },
+  "com.crackmaster.app": {
+    "no": 11,
+    "name": "解卡大师",
+    "category": "工具",
+    "developer": "CardCrack",
+    "summary": "卡密锁解除工具：一键发卡或免卡密破解重打包",
+    "tags": [
+      "工具",
+      "破解"
+    ]
+  },
+  "com.msll.mcpanel": {
+    "name": "MC服务器监控面板",
+    "no": 19,
+    "category": "工具",
+    "developer": "180lisilence",
+    "summary": "双端实时监控MC服务器在线状态、延迟、版本与日志",
+    "tags": [
+      "工具",
+      "游戏"
+    ]
+  },
+  "com.msll.mcpanel.pc": {
+    "name": "MC监控面板电脑端",
+    "no": 20,
+    "category": "工具",
+    "developer": "180lisilence",
+    "summary": "MC服务器监控面板 Windows 启动壳",
+    "tags": [
+      "工具",
+      "PC"
+    ]
+  },
+  "com.osint.mobile": {
+    "no": 9,
+    "name": "OSINT聚合",
+    "category": "工具",
+    "developer": "云深不知处",
+    "summary": "个人信息聚合查询手机客户端",
+    "tags": [
+      "工具",
+      "OSINT"
+    ]
+  },
+  "com.yunke.couplet": {
+    "name": "门联大全",
+    "no": 21,
+    "category": "生活",
+    "summary": "门联大全 1.0.0：黑底朱红春联展示，横批金字金边、上下联竖排，右下角「换一副」随机切换，内置 16 副新春对联。",
+    "tags": [
+      "春联",
+      "对联",
+      "新春"
+    ]
+  }
+}

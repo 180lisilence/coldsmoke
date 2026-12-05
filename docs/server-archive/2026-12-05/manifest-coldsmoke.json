@@ -1,0 +1,30 @@
+{
+  "id": "com.snowychunk.coldsmoke",
+  "no": 6,
+  "name": "雪迹 Cold Smoke",
+  "packageName": "com.snowychunk.coldsmoke",
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "url": "https://lizyi.asia/coldsmoke/official/",
+  "size": 0,
+  "md5": "",
+  "sha256": "",
+  "signerSha256": "",
+  "notes": "网页版直达落地页。画面与声音由代码实时生成，不注册账号、不接广告与统计；本地成绩保存在当前浏览器。",
+  "force": false,
+  "platform": "web",
+  "updatedAt": "2026-12-05",
+  "icon": "",
+  "shots": [],
+  "origin": "builtin",
+  "device": "",
+  "direct": "https://lizyi.asia/coldsmoke/official/",
+  "summary": "WebGL 雪山滑行小游戏网页落地页：双版本介绍、更新记录与历史校验值；游戏本体部署后可在浏览器直接游玩。",
+  "tags": [
+    "游戏",
+    "WebGL",
+    "滑行"
+  ],
+  "developer": "SnowChunk",
+  "category": "游戏"
+}

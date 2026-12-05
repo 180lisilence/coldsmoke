@@ -1,0 +1,35 @@
+[bump] SKIP 版本号已是 code=6 name=1.1.0
+gradle assembleRelease ...
+[build] PASS ColdSmoke-1.1.0.apk (1174019 B, sha256=77458c112e3b…)
+[site] PASS ColdSmoke-1.1.0.apk + version.json + versions.json(6)
+[inbox] SKIP 同名包已存在，未覆盖：6_com.snowychunk.coldsmoke_6_1.1.0.apk
+[web] PASS official/index.html + privacy.html
+[repo] PASS 已推送 main @ aec07656
+Release 已存在，已更新说明：v1.1.0
+[release] PASS v1.1.0 附件 ColdSmoke-1.1.0.apk（HTTP 201）
+WROTE /www/wwwroot/coldsmoke/releases.json real 6 archive 0
+[records] PASS releases.json 已刷新
+[verify.version.json] PASS code=6 name=1.1.0 size=1174019
+[verify.apk-head] PASS HTTP 200 Content-Length=1174019 期望=1174019
+[verify.page-html] PASS HTTP 200 Content-Type=text/html
+[verify.inbox] PASS /www/wwwroot/updater/inbox/6_com.snowychunk.coldsmoke_6_1.1.0.apk /www/wwwroot/updater/inbox/6_com.snowychunk.coldsmoke_6_1.1.0.json
+[verify.release] PASS tag=v1.1.0 assets=ColdSmoke-1.1.0.apk
+[verify.records] PASS 首条=1.1.0 archiveCount=0
+[verify.repo-push] PASS local=aec07656 remote=aec07656
+
+===== 发布结果汇总 =====
+bump                   SKIP  版本号已是 code=6 name=1.1.0
+build                  PASS  ColdSmoke-1.1.0.apk (1174019 B, sha256=77458c112e3b…)
+site                   PASS  ColdSmoke-1.1.0.apk + version.json + versions.json(6)
+inbox                  SKIP  同名包已存在，未覆盖：6_com.snowychunk.coldsmoke_6_1.1.0.apk
+web                    PASS  official/index.html + privacy.html
+repo                   PASS  已推送 main @ aec07656
+release                PASS  v1.1.0 附件 ColdSmoke-1.1.0.apk（HTTP 201）
+records                PASS  releases.json 已刷新
+verify.version.json    PASS  code=6 name=1.1.0 size=1174019
+verify.apk-head        PASS  HTTP 200 Content-Length=1174019 期望=1174019
+verify.page-html       PASS  HTTP 200 Content-Type=text/html
+verify.inbox           PASS  /www/wwwroot/updater/inbox/6_com.snowychunk.coldsmoke_6_1.1.0.apk /www/wwwroot/updater/inbox/6_com.snowychunk.coldsmoke_6_1.1.0.json
+verify.release         PASS  tag=v1.1.0 assets=ColdSmoke-1.1.0.apk
+verify.records         PASS  首条=1.1.0 archiveCount=0
+verify.repo-push       PASS  local=aec07656 remote=aec07656

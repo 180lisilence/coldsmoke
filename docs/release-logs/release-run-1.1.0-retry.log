@@ -1,0 +1,13 @@
+[repo] PASS 已推送 main @ aec07656
+Release 已创建：v1.1.0
+Traceback (most recent call last):
+  File "E:\new-address\snowychunk6\tools\release.py", line 508, in <module>
+    main()
+    ~~~~^^
+  File "E:\new-address\snowychunk6\tools\release.py", line 493, in main
+    step_release(token, apk, ver_name, note)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\new-address\snowychunk6\tools\release.py", line 322, in step_release
+    name = apk.name
+           ^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'name'

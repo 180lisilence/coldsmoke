@@ -1,0 +1,129 @@
+{
+  "time": "2026-12-05T20:42:31.773434",
+  "steps": [
+    {
+      "step": "SW 注册激活",
+      "scriptURL": "http://127.0.0.1:57332/coldsmoke/sw.js",
+      "state": "activated",
+      "cacheKeys": [
+        "coldsmoke-sw-v1"
+      ],
+      "cachedPaths": [
+        "/coldsmoke/official/",
+        "/coldsmoke/official/index.html",
+        "/coldsmoke/official/privacy.html",
+        "/coldsmoke/play/",
+        "/coldsmoke/play/index.html",
+        "/coldsmoke/play/first.html",
+        "/coldsmoke/play/second.html",
+        "/coldsmoke/releases.json",
+        "/coldsmoke/fonts/jost.css",
+        "/coldsmoke/fonts/cormorant.css",
+        "/coldsmoke/fonts/noto-serif-sc.css",
+        "/coldsmoke/fonts/jost-0.woff2",
+        "/coldsmoke/fonts/jost-1.woff2",
+        "/coldsmoke/fonts/jost-2.woff2",
+        "/coldsmoke/fonts/cormorant-0.woff2",
+        "/coldsmoke/fonts/cormorant-1.woff2",
+        "/coldsmoke/fonts/cormorant-2.woff2",
+        "/coldsmoke/fonts/cormorant-3.woff2",
+        "/coldsmoke/fonts/cormorant-4.woff2",
+        "/coldsmoke/fonts/noto-serif-sc-0.woff2"
+      ]
+    },
+    {
+      "step": "预缓存清单核对",
+      "expected": 20,
+      "cached": 20,
+      "missing": []
+    },
+    {
+      "step": "离线加载 选择页",
+      "path": "/coldsmoke/play/",
+      "title": "选择版本 · 雪迹 Cold Smoke",
+      "canvas": false,
+      "bodyLen": 243,
+      "online": false
+    },
+    {
+      "step": "离线加载 版本一",
+      "path": "/coldsmoke/play/first.html",
+      "title": "雪迹 Cold Smoke",
+      "canvas": true,
+      "bodyLen": 18,
+      "online": false
+    },
+    {
+      "step": "离线加载 版本二",
+      "path": "/coldsmoke/play/second.html",
+      "title": "雪迹 Cold Smoke",
+      "canvas": true,
+      "bodyLen": 19,
+      "online": false
+    },
+    {
+      "step": "离线加载 落地页",
+      "path": "/coldsmoke/official/",
+      "title": "雪迹 Cold Smoke · 雪山滑行小游戏",
+      "canvas": false,
+      "bodyLen": 1216,
+      "online": false
+    },
+    {
+      "step": "离线加载 隐私页",
+      "path": "/coldsmoke/official/privacy.html",
+      "title": "隐私政策 · 雪迹 Cold Smoke",
+      "canvas": false,
+      "bodyLen": 585,
+      "online": false
+    },
+    {
+      "step": "版本升级清缓存",
+      "cacheKeys": [
+        "coldsmoke-sw-v2"
+      ],
+      "oldV1Gone": true
+    },
+    {
+      "step": "未捕获异常",
+      "pageErrors": []
+    }
+  ],
+  "offline": {
+    "选择页": {
+      "path": "/coldsmoke/play/",
+      "title": "选择版本 · 雪迹 Cold Smoke",
+      "canvas": false,
+      "bodyLen": 243,
+      "online": false
+    },
+    "版本一": {
+      "path": "/coldsmoke/play/first.html",
+      "title": "雪迹 Cold Smoke",
+      "canvas": true,
+      "bodyLen": 18,
+      "online": false
+    },
+    "版本二": {
+      "path": "/coldsmoke/play/second.html",
+      "title": "雪迹 Cold Smoke",
+      "canvas": true,
+      "bodyLen": 19,
+      "online": false
+    },
+    "落地页": {
+      "path": "/coldsmoke/official/",
+      "title": "雪迹 Cold Smoke · 雪山滑行小游戏",
+      "canvas": false,
+      "bodyLen": 1216,
+      "online": false
+    },
+    "隐私页": {
+      "path": "/coldsmoke/official/privacy.html",
+      "title": "隐私政策 · 雪迹 Cold Smoke",
+      "canvas": false,
+      "bodyLen": 585,
+      "online": false
+    }
+  }
+}

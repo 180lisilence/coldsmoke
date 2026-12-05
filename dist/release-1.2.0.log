@@ -1,0 +1,38 @@
+[bump] SKIP 版本号已是 code=7 name=1.2.0
+gradle assembleRelease ...
+[build] PASS ColdSmoke-1.2.0.apk (1180087 B, sha256=38343be9a065…)
+[site] PASS ColdSmoke-1.2.0.apk + version.json + versions.json(7)
+[inbox] PASS 6_com.snowychunk.coldsmoke_7_1.2.0.apk + .json，扫描已触发
+pruned 2 files (each app keeps latest 1 versions):
+  - inbox/6_com.snowychunk.coldsmoke_6_1.1.0.apk
+  - inbox/6_com.snowychunk.coldsmoke_6_1.1.0.json
+[web] PASS official/index.html + privacy.html
+[repo] PASS 已推送 main @ 09c11cd8
+Release 已创建：v1.2.0
+[release] PASS v1.2.0 附件 ColdSmoke-1.2.0.apk（HTTP 201）
+WROTE /www/wwwroot/coldsmoke/releases.json real 7 archive 0
+[records] PASS releases.json 已刷新
+[verify.version.json] FAIL code=6 name=1.1.0 size=1174019
+[verify.apk-head] FAIL HTTP 404 Content-Length=None 期望=1180087
+[verify.page-html] PASS HTTP 200 Content-Type=text/html
+[verify.inbox] PASS /www/wwwroot/updater/inbox/6_com.snowychunk.coldsmoke_7_1.2.0.apk /www/wwwroot/updater/inbox/6_com.snowychunk.coldsmoke_7_1.2.0.json
+[verify.release] PASS tag=v1.2.0 assets=ColdSmoke-1.2.0.apk
+[verify.records] FAIL 首条=1.1.0 archiveCount=0
+[verify.repo-push] PASS local=09c11cd8 remote=09c11cd8
+
+===== 发布结果汇总 =====
+bump                   SKIP  版本号已是 code=7 name=1.2.0
+build                  PASS  ColdSmoke-1.2.0.apk (1180087 B, sha256=38343be9a065…)
+site                   PASS  ColdSmoke-1.2.0.apk + version.json + versions.json(7)
+inbox                  PASS  6_com.snowychunk.coldsmoke_7_1.2.0.apk + .json，扫描已触发
+web                    PASS  official/index.html + privacy.html
+repo                   PASS  已推送 main @ 09c11cd8
+release                PASS  v1.2.0 附件 ColdSmoke-1.2.0.apk（HTTP 201）
+records                PASS  releases.json 已刷新
+verify.version.json    FAIL  code=6 name=1.1.0 size=1174019
+verify.apk-head        FAIL  HTTP 404 Content-Length=None 期望=1180087
+verify.page-html       PASS  HTTP 200 Content-Type=text/html
+verify.inbox           PASS  /www/wwwroot/updater/inbox/6_com.snowychunk.coldsmoke_7_1.2.0.apk /www/wwwroot/updater/inbox/6_com.snowychunk.coldsmoke_7_1.2.0.json
+verify.release         PASS  tag=v1.2.0 assets=ColdSmoke-1.2.0.apk
+verify.records         FAIL  首条=1.1.0 archiveCount=0
+verify.repo-push       PASS  local=09c11cd8 remote=09c11cd8

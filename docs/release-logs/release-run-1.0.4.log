@@ -1,0 +1,38 @@
+[bump] PASS build.gradle -> code=5 name=1.0.4
+gradle assembleRelease ...
+[build] PASS ColdSmoke-1.0.4.apk (1172699 B, sha256=336409370570…)
+[site] PASS ColdSmoke-1.0.4.apk + version.json + versions.json(5)
+[inbox] PASS 6_com.snowychunk.coldsmoke_5_1.0.4.apk + .json，扫描已触发
+mirror: 22 apps from mirror.json
+icons: 11
+changes: 雪迹 Cold Smoke 1.0.3->1.0.4
+[web] PASS official/index.html + privacy.html
+[repo] PASS 已推送 main @ 8af62652
+Release 已创建：v1.0.4
+[release] PASS v1.0.4 附件 ColdSmoke-1.0.4.apk（HTTP 201）
+WROTE /www/wwwroot/coldsmoke/releases.json real 5 archive 0
+[records] PASS releases.json 已刷新
+[verify.version.json] PASS code=5 name=1.0.4 size=1172699
+[verify.apk-head] PASS HTTP 200 Content-Length=1172699 期望=1172699
+[verify.page-html] PASS HTTP 200 Content-Type=text/html
+[verify.inbox] PASS /www/wwwroot/updater/inbox/6_com.snowychunk.coldsmoke_5_1.0.4.apk /www/wwwroot/updater/inbox/6_com.snowychunk.coldsmoke_5_1.0.4.json
+[verify.release] PASS tag=v1.0.4 assets=ColdSmoke-1.0.4.apk
+[verify.records] PASS 首条=1.0.4 archiveCount=0
+[verify.repo-push] PASS local=8af62652 remote=8af62652
+
+===== 发布结果汇总 =====
+bump                   PASS  build.gradle -> code=5 name=1.0.4
+build                  PASS  ColdSmoke-1.0.4.apk (1172699 B, sha256=336409370570…)
+site                   PASS  ColdSmoke-1.0.4.apk + version.json + versions.json(5)
+inbox                  PASS  6_com.snowychunk.coldsmoke_5_1.0.4.apk + .json，扫描已触发
+web                    PASS  official/index.html + privacy.html
+repo                   PASS  已推送 main @ 8af62652
+release                PASS  v1.0.4 附件 ColdSmoke-1.0.4.apk（HTTP 201）
+records                PASS  releases.json 已刷新
+verify.version.json    PASS  code=5 name=1.0.4 size=1172699
+verify.apk-head        PASS  HTTP 200 Content-Length=1172699 期望=1172699
+verify.page-html       PASS  HTTP 200 Content-Type=text/html
+verify.inbox           PASS  /www/wwwroot/updater/inbox/6_com.snowychunk.coldsmoke_5_1.0.4.apk /www/wwwroot/updater/inbox/6_com.snowychunk.coldsmoke_5_1.0.4.json
+verify.release         PASS  tag=v1.0.4 assets=ColdSmoke-1.0.4.apk
+verify.records         PASS  首条=1.0.4 archiveCount=0
+verify.repo-push       PASS  local=8af62652 remote=8af62652

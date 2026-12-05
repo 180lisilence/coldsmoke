@@ -1,0 +1,4 @@
+[bump] SKIP 版本号已是 code=6 name=1.1.0
+gradle assembleRelease ...
+[build] PASS ColdSmoke-1.1.0.apk (1174019 B, sha256=77458c112e3b…)
+dry-run：未上传、未建 Release、未推送。本地产物：E:\new-address\snowychunk6\dist\ColdSmoke-1.1.0.apk

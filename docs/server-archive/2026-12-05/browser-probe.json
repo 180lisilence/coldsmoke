@@ -1,0 +1,195 @@
+{
+  "base": "http://59.110.105.227:8081/coldsmoke",
+  "time": "2026-12-05T06:23:32.220581",
+  "pages": [
+    {
+      "label": "落地页",
+      "requested": "http://59.110.105.227:8081/coldsmoke/official/index.html",
+      "finalUrl": "http://59.110.105.227:8081/coldsmoke/official/index.html",
+      "status": 200,
+      "loadMs": 596,
+      "info": {
+        "title": "雪迹 Cold Smoke · 雪山滑行小游戏",
+        "canvases": 0,
+        "webgl2": true,
+        "links": [
+          {
+            "text": "游玩",
+            "href": "../play/"
+          },
+          {
+            "text": "内容",
+            "href": "#features"
+          },
+          {
+            "text": "渠道",
+            "href": "#channel"
+          },
+          {
+            "text": "更新记录",
+            "href": "#changelog"
+          },
+          {
+            "text": "源码",
+            "href": "https://github.com/180lisilence/coldsmoke"
+          },
+          {
+            "text": "进入网页版",
+            "href": "../play/"
+          },
+          {
+            "text": "看看内容",
+            "href": "#features"
+          },
+          {
+            "text": "隐私政策",
+            "href": "privacy.html"
+          },
+          {
+            "text": "GitHub",
+            "href": "https://github.com/180lisilence/coldsmoke"
+          }
+        ],
+        "bodyText": "雪\n雪迹 Cold Smoke\n游玩\n内容\n渠道\n更新记录\n源码\n雪山之上，\n两版滑行表现\n\n雪迹 Cold Smoke 是一款 WebGL 雪山滑行小游戏，浏览器打开即玩；两个版本可切换，画面与声音由代码实时生成。\n\n进入网页版\n看看内容\n自建市场编号 6 · 网页友链渠道 · 无账号、无广告、无内购\n内容\n两个版本均为本地单文件游戏；字体在线时增强，无网回退系统字体\n版本一\n\n2026snowfirst，代码实时生成的雪山滑行场景。\n\n版本二\n\n2026snowsecond，同一座山的另一版表现。\n\n本地留存\n\n成绩、徽章与变体开关保存在当前浏览器本机，不上传服务器。\n\n分发渠道\n渠道口径以网页版为准\n网页友链\n\n本作品以网页版为准，不再提供安卓安装包；编号 6 在自建应用市场中登记为网页友链，点击直达本站。历史安卓壳版本仅作为源码与归档记录保留，不再更新分发。\n\n更新记录\n自动取源码"
+      },
+      "console": [],
+      "pageErrors": [],
+      "requestFailed": [],
+      "screenshot": null,
+      "screenshotError": null
+    },
+    {
+      "label": "选择页",
+      "requested": "http://59.110.105.227:8081/coldsmoke/play/",
+      "finalUrl": "http://59.110.105.227:8081/coldsmoke/play/",
+      "status": 200,
+      "loadMs": 559,
+      "info": {
+        "title": "雪迹 Cold Smoke",
+        "canvases": 0,
+        "webgl2": true,
+        "links": [
+          {
+            "text": "检查更新",
+            "href": "javascript:void(0)"
+          },
+          {
+            "text": "关于与隐私说明",
+            "href": "javascript:void(0)"
+          },
+          {
+            "text": "● 版本一\n      2026snowfirst · 代码实时生成的雪山滑行，天色、天气与路段可在菜单中切换。",
+            "href": "first.html"
+          },
+          {
+            "text": "● 版本二\n      2026snowsecond · 同一座山的另一版表现，可换山 seed 与视角。",
+            "href": "second.html"
+          },
+          {
+            "text": "关闭",
+            "href": "javascript:void(0)"
+          },
+          {
+            "text": "查看完整隐私政策 →",
+            "href": "../official/privacy.html"
+          },
+          {
+            "text": "知道了",
+            "href": "javascript:void(0)"
+          }
+        ],
+        "bodyText": "雪迹\nCOLD SMOKE · 选择版本开始\n操作：按住屏幕或鼠标左右拖动，或方向键 / A D 转弯；屏幕按钮换视角、加速、跳跃；空格/回车出发，M 静音，F 全屏。首次交互后声音解锁。\n浏览器返回键可回到本菜单\n关于与隐私说明\n● 版本一\n2026snowfirst · 代码实时生成的雪山滑行，天色、天气与路段可在菜单中切换。\n● 版本二\n2026snowsecond · 同一座山的另一版表现，可换山 seed 与视角。"
+      },
+      "console": [],
+      "pageErrors": [],
+      "requestFailed": [],
+      "screenshot": "E:\\new-address\\15-雪游\\docs\\server-archive\\2026-12-05\\screenshots\\选择页.png",
+      "screenshotError": null
+    },
+    {
+      "label": "版本一",
+      "requested": "http://59.110.105.227:8081/coldsmoke/play/first.html",
+      "finalUrl": "http://59.110.105.227:8081/coldsmoke/play/first.html",
+      "status": 200,
+      "loadMs": 2527,
+      "info": {
+        "title": "雪迹 Cold Smoke",
+        "canvases": 1,
+        "webgl2": true,
+        "links": [],
+        "bodyText": "雪迹\nCOLD SMOKE\n第一缕光"
+      },
+      "console": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: net::ERR_CONNECTION_RESET"
+        },
+        {
+          "type": "warning",
+          "text": "[.WebGL-0x6c7c003dce00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+        },
+        {
+          "type": "warning",
+          "text": "[.WebGL-0x6c7c003dce00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+        }
+      ],
+      "pageErrors": [],
+      "requestFailed": [
+        {
+          "url": "https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500;700&display=swap&text=%E9%9B%AA%E8%BF%B9%E5%87%BA%E5%8F%91%E4%B8%80%E4%B8%AA%E4%BA%BA%EF%BC%8C%E5%BA%A7%E5%B1%B1%E7%9B%B4%E5%BE%80%E4%B8%8B%E5%BC%80%E9%98%94%E5%A4%A7%E5%9D%A1%E9%99%A1%E6%A0%91%E6%9E%97%E8%B5%B7%E4%BC%8F%E9%9B%AA%E6%A7%BD%E8%B7%B3%E5%8F%B0%E6%B7%B1%E7%B2%89%E8%84%8A%E8%98%91%E8%8F%87%E6%97%A5%E8%90%BD%E7%BB%A7%E7%BB%AD%E6%BB%91%E5%A4%A9%E8%89%B2%E4%B8%8E%E6%B0%94%E8%A7%86%E8%A7%92%E8%B7%AF%E6%AE%B5%E5%81%B6%E9%81%87%E6%8D%A2%E6%93%8D%E4%BD%9C%E8%AF%B4%E6%98%8E%E5%A3%B0%E9%9F%B3%E5%85%A8%E5%B1%8F%E5%9B%9E%E5%88%B0%E9%A1%B6%E7%89%88%E6%9C%AC%E5%AF%B9%E6%AF%94%E8%AE%BE%E7%BD%AE",
+          "err": "net::ERR_CONNECTION_RESET"
+        }
+      ],
+      "screenshot": null,
+      "screenshotError": null
+    },
+    {
+      "label": "版本二",
+      "requested": "http://59.110.105.227:8081/coldsmoke/play/second.html",
+      "finalUrl": "http://59.110.105.227:8081/coldsmoke/play/second.html",
+      "status": 200,
+      "loadMs": 1483,
+      "info": {
+        "title": "雪迹 Cold Smoke",
+        "canvases": 1,
+        "webgl2": true,
+        "links": [],
+        "bodyText": "雪迹\nCOLD SMOKE\n远山与城市"
+      },
+      "console": [
+        {
+          "type": "warning",
+          "text": "[.WebGL-0x32cc003db400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+        }
+      ],
+      "pageErrors": [],
+      "requestFailed": [],
+      "screenshot": null,
+      "screenshotError": null
+    },
+    {
+      "label": "隐私页",
+      "requested": "http://59.110.105.227:8081/coldsmoke/official/privacy.html",
+      "finalUrl": "http://59.110.105.227:8081/coldsmoke/official/privacy.html",
+      "status": 200,
+      "loadMs": 574,
+      "info": {
+        "title": "隐私政策 · 雪迹 Cold Smoke",
+        "canvases": 0,
+        "webgl2": true,
+        "links": [
+          {
+            "text": "← 返回官网",
+            "href": "index.html"
+          }
+        ],
+        "bodyText": "← 返回官网\n隐私政策\n雪迹 Cold Smoke · 网页版 · 生效日期 2026-12-05\n一、作品简介\n\n雪迹 Cold Smoke 是一款网页版雪山滑行小游戏，两个版本的画面与声音均由代码实时生成，浏览器打开即可游玩。\n\n二、信息收集\n不注册账号，不读取通讯录、短信、位置、相册或设备标识。\n不接入统计、广告、支付、推送或第三方账号 SDK，不上传个人信息。\n游戏过程中的操作与画面数据仅在本机浏览器内存中运行，不向服务器回传。\n三、本机数据留存\n成绩、徽章、变体开关与语言偏好保存在当前浏览器的 localStorage 中，仅用于本机继续游玩。\n清除本站点浏览器数据即可删除上述本机记录；服务器不留存用户成绩与个人信息。\n四、网络用途\n\n网络仅用于加载网页资源与在线字体增强；不做后台数据上报。无网络时字体自动回退系统字体，已缓存的页面内容可按浏览器缓存策略继续访问。\n\n五、在线字体"
+      },
+      "console": [],
+      "pageErrors": [],
+      "requestFailed": [],
+      "screenshot": null,
+      "screenshotError": null
+    }
+  ]
+}
