@@ -21,6 +21,7 @@ import paramiko
 from _config import HOST, SSH_PORT, SSH_USER, SSH_KEY, SITE_DIR, SITE_URL, SITE_PORT
 CONF = "/etc/nginx/conf.d/yuzhou.conf"
 MARK = "# P0-5 cache policy"
+SEC_MARK = "# sec-headers policy"
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -32,6 +33,23 @@ APK_ANCHOR = (
     "            add_header Accept-Ranges bytes;\n"
     "        }\n"
 )
+
+# 安全响应头基例行（外层块 8 空格缩进；正则子块需 12 空格缩进显式继承，
+# 因为 nginx 子块一旦写了 add_header 就不继承父级，故两处都要挂）。
+SEC_LINES = [
+    "add_header X-Frame-Options 'DENY' always;",
+    "add_header X-Content-Type-Options 'nosniff' always;",
+    "add_header Referrer-Policy 'no-referrer' always;",
+    'add_header Content-Security-Policy "default-src \'self\'; '
+    "script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; "
+    "frame-src 'none'; base-uri 'none'; object-src 'none'\" always;",
+    'add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;',
+]
+
+
+def sec_block(indent):
+    return "\n".join("%s%s" % (indent, ln) for ln in SEC_LINES) + "\n"
 
 NEW_BLOCK = (
     "\n"
@@ -82,6 +100,50 @@ def header(url, name):
         return e.code, e.headers.get(name)
 
 
+def apply_sec_headers(text):
+    """在 /coldsmoke/ 外层块与每个正则子块上补安全头，返回新配置文本。"""
+    m = re.search(r"location /coldsmoke/ \{", text)
+    if not m:
+        raise SystemExit("未找到外层 coldsmoke 块，中止")
+    depth, i, end = 0, m.end() - 1, None
+    while i < len(text):
+        if text[i] == "{":
+            depth += 1
+        elif text[i] == "}":
+            depth -= 1
+            if depth == 0:
+                end = i
+                break
+        i += 1
+    if end is None:
+        raise SystemExit("coldsmoke 块括号未配平，中止")
+
+    head, block, tail = text[:m.start()], text[m.start():end + 1], text[end + 1:]
+    lines = block.splitlines(keepends=True)
+    # 外层首行后挂 8 空格安全头
+    lines[1:1] = [sec_block("        ")]
+
+    out, idx = [], 0
+    while idx < len(lines):
+        line = lines[idx]
+        if re.search(r"location\s+~", line) and "coldsmoke" in line:
+            depth, sub, j = 0, [], idx
+            while j < len(lines):
+                sub.append(lines[j])
+                depth += lines[j].count("{") - lines[j].count("}")
+                j += 1
+                if depth <= 0:
+                    break
+            if "X-Frame-Options" not in "".join(sub):
+                sub.insert(1, sec_block("            "))
+            out.extend(sub)
+            idx = j
+        else:
+            out.append(line)
+            idx += 1
+    return head + "".join(out) + tail
+
+
 def remote_header(c, path, name):
     out, _ = ssh(c, "curl -sI http://127.0.0.1:%s/coldsmoke%s" % (SITE_PORT, path))
     status = next((ln.split()[1] for ln in out.splitlines() if ln.startswith("HTTP/")), "?")
@@ -123,6 +185,32 @@ def main():
         ssh(c, "nginx -s reload")
         print("[nginx] 已 reload")
 
+    # 安全响应头（幂等：外层块首行后挂 8 空格安全头；每个正则子块显式继承 12 空格安全头。
+    # nginx 子块一旦写 add_header 即不继承父级，故两处都要落，避免缓存/安全头互相覆盖）。
+    if "X-Frame-Options" in conf:
+        print("[skip] 安全响应头规则已存在")
+    else:
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        backup = "%s.bak-sec-%s" % (CONF, stamp)
+        with sftp.open(backup, "w") as f:
+            f.write(conf.encode("utf-8"))
+        print("[backup] %s" % backup)
+
+        new_conf = apply_sec_headers(conf)
+        with sftp.open(CONF, "w") as f:
+            f.write(new_conf.encode("utf-8"))
+
+        out, err = ssh(c, "nginx -t 2>&1")
+        test = out + err
+        if "test is successful" not in test:
+            print("[rollback] nginx -t 失败：%s" % test)
+            sftp.put(backup, CONF)
+            c.close()
+            raise SystemExit(1)
+        print("[nginx] 安全头校验通过")
+        ssh(c, "nginx -s reload")
+        print("[nginx] 已 reload")
+
     # 复核：服务器回环（SSH curl）+ 公网各打一遍响应头
     for label, path, expect in CHECK_PATHS:
         st, cc = remote_header(c, path, "Cache-Control")
@@ -131,6 +219,13 @@ def main():
         st, cc = header(SITE_URL + path, "Cache-Control")
         ok = st == 200 and cc and expect in cc
         print("  %s [pub ] HTTP %s Cache-Control=%s %s" % (label, st, cc, "PASS" if ok else "FAIL"))
+
+    # 安全响应头复核（公网）
+    SEC_HEADERS = ["X-Frame-Options", "X-Content-Type-Options", "Referrer-Policy",
+                   "Content-Security-Policy", "Permissions-Policy"]
+    for name in SEC_HEADERS:
+        st, val = header(SITE_URL + "/official/", name)
+        print("  安全头 %-26s HTTP %s = %s %s" % (name, st, val, "PASS" if st == 200 and val else "FAIL"))
 
     # 留存配置快照（不入库，gitignore 已排除 server-archive）
     snap = ROOT / "docs" / "server-archive" / datetime.date.today().isoformat()
