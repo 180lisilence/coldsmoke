@@ -12,23 +12,20 @@ import sys
 
 import paramiko
 
-HOST = os.environ.get("COLD_SSH_HOST", "59.110.105.227")
-USER = os.environ.get("COLD_SSH_USER", "root")
-KEY = os.environ.get("MARKET_KEY", os.environ.get("COLD_SSH_KEY", os.path.expanduser(r"~\.ssh\yun.pem")))
-PWD = os.environ.get("COLD_SSH_PWD", "")
+from _config import HOST, SSH_PORT, SSH_USER, SSH_KEY, SSH_PWD
 
 
 def connect():
     c = paramiko.SSHClient()
     c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    kw = {"username": USER, "timeout": 20}
-    if KEY and os.path.isfile(KEY):
-        kw["key_filename"] = KEY
-    elif PWD:
-        kw["password"] = PWD
+    kw = {"username": SSH_USER, "timeout": 20}
+    if SSH_KEY and os.path.isfile(SSH_KEY):
+        kw["key_filename"] = SSH_KEY
+    elif SSH_PWD:
+        kw["password"] = SSH_PWD
     else:
         raise SystemExit("缺少 SSH 凭据：设置 MARKET_KEY/COLD_SSH_KEY 私钥路径，或 COLD_SSH_PWD 口令")
-    c.connect(HOST, 22, **kw)
+    c.connect(HOST, SSH_PORT, **kw)
     return c
 
 

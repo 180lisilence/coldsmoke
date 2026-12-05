@@ -15,9 +15,7 @@ import time
 import os
 from playwright.sync_api import sync_playwright
 
-BASE = "http://59.110.105.227:8081/coldsmoke"
-CHROMIUM = os.path.expanduser(r"~\AppData\Local\ms-playwright\chromium-1255\chrome-win64\chrome.exe")
-EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+from _config import SITE_URL as BASE, CHROMIUM, EDGE
 PAGES = [
     ("落地页", "/official/index.html"),
     ("选择页", "/play/"),

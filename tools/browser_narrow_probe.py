@@ -15,11 +15,9 @@ import pathlib
 
 from playwright.sync_api import sync_playwright
 
-BASE = "http://59.110.105.227:8081/coldsmoke"
+from _config import SITE_URL as BASE, CHROMIUM, EDGE
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SNAP = ROOT / "docs" / "server-archive" / datetime.date.today().isoformat()
-CHROMIUM = os.path.expanduser(r"~\AppData\Local\ms-playwright\chromium-1255\chrome-win64\chrome.exe")
-EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
 PAGES = [
     ("落地页", "/official/"),

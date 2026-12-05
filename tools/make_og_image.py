@@ -4,6 +4,7 @@
 配色对齐落地页：深色底 #05080d，品牌蓝渐变，暖阳点 #ffd08a。
 重跑即可再生成，不改游戏与页面逻辑。
 """
+import os
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -17,7 +18,7 @@ SNOW = "#f4f7fb"
 DIM = (244, 247, 251, 168)
 SUN = "#ffd08a"
 
-FONT_CN = r"C:\Windows\Fonts\msyh.ttc"
+FONT_CN = os.environ.get("COLD_FONT_CN", r"C:\Windows\Fonts\msyh.ttc")
 
 
 def font(size, bold=False):

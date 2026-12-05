@@ -5,23 +5,16 @@
 校验失败自动回滚备份。
 """
 import os
-import time
 import paramiko
 
-# 凭据从环境变量读取，脚本内不写死主机与口令：
-#   COLD_SSH_HOST / COLD_SSH_USER / MARKET_KEY(或 COLD_SSH_KEY) / COLD_SSH_PWD，
-#   口径与 ssh_probe.py、release.py 一致；私钥优先，口令兜底。
-HOST = os.environ.get("COLD_SSH_HOST", "59.110.105.227")
-USER = os.environ.get("COLD_SSH_USER", "root")
-KEY = os.environ.get("MARKET_KEY", os.environ.get("COLD_SSH_KEY", os.path.expanduser(r"~\.ssh\yun.pem")))
-PWD = os.environ.get("COLD_SSH_PWD", "")
-CONF = "/www/server/panel/vhost/nginx/blog2.1.conf"
+from _config import HOST, SSH_PORT, SSH_USER, SSH_KEY, SSH_PWD, SITE_DIR
+CONF = os.environ.get("COLD_NGINX_CONF", "/www/server/panel/vhost/nginx/blog2.1.conf")
 MARK = "location ^~ /coldsmoke/"
 
 BLOCK = """
     # ---- 雪迹 ColdSmoke 更新分发（静态目录）----
     location ^~ /coldsmoke/ {
-        alias /www/wwwroot/coldsmoke/;
+        alias SITE_DIR_PLACEHOLDER/;
         autoindex off;
         index index.html;
         default_type application/octet-stream;
@@ -41,20 +34,23 @@ BLOCK = """
     }
 """
 
+BLOCK = BLOCK.replace("SITE_DIR_PLACEHOLDER", SITE_DIR)
+
 ANCHOR = "    location / {"
 
 
 def connect():
+    import os
     c = paramiko.SSHClient()
     c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    kw = {"username": USER, "timeout": 20}
-    if KEY and os.path.isfile(KEY):
-        kw["key_filename"] = KEY
-    elif PWD:
-        kw["password"] = PWD
+    kw = {"username": SSH_USER, "timeout": 20}
+    if SSH_KEY and os.path.isfile(SSH_KEY):
+        kw["key_filename"] = SSH_KEY
+    elif SSH_PWD:
+        kw["password"] = SSH_PWD
     else:
         raise SystemExit("缺少 SSH 凭据：设置 MARKET_KEY/COLD_SSH_KEY 私钥路径，或 COLD_SSH_PWD 口令")
-    c.connect(HOST, 22, **kw)
+    c.connect(HOST, SSH_PORT, **kw)
     return c
 
 

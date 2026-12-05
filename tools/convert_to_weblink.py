@@ -24,18 +24,17 @@ from pathlib import Path
 
 import paramiko
 
-HOST = os.environ.get("COLD_SSH_HOST", "59.110.105.227")
-USER = "root"
-KEY = os.environ.get("MARKET_KEY", os.environ.get("COLD_SSH_KEY", r"C:\Users\Administrator\.ssh\yun.pem"))
-BASE = "/www/wwwroot/updater"
+from _config import (
+    HOST, SSH_PORT, SSH_USER, SSH_KEY, UPDATER_DIR, PUBLIC_URL, PKG, APP_NO,
+)
+BASE = UPDATER_DIR
 INBOX = BASE + "/inbox"
 CONF = BASE + "/apps.json"
 MIRROR = BASE + "/mirror.json"
 MANIFEST = BASE + "/manifest.json"
 
-PKG = "com.snowychunk.coldsmoke"
-NO = 6
-DIRECT = "https://lizyi.asia/coldsmoke/official/"
+NO = APP_NO
+DIRECT = PUBLIC_URL + "/official/"
 SIDE_NAME = "%d_%s_1_1.0.0.json" % (NO, PKG)
 
 META = {
@@ -91,7 +90,7 @@ def save_remote(sftp, path, data):
 def main():
     c = paramiko.SSHClient()
     c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    c.connect(HOST, 22, USER, key_filename=KEY, timeout=20)
+    c.connect(HOST, SSH_PORT, SSH_USER, key_filename=SSH_KEY, timeout=20)
     sftp = c.open_sftp()
 
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")

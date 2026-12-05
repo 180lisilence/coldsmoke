@@ -18,11 +18,8 @@ from pathlib import Path
 
 import paramiko
 
-HOST = os.environ.get("COLD_SSH_HOST", "59.110.105.227")
-USER = os.environ.get("COLD_SSH_USER", "root")
-KEY = os.environ.get("MARKET_KEY", os.environ.get("COLD_SSH_KEY", r"C:\Users\Administrator\.ssh\yun.pem"))
+from _config import HOST, SSH_PORT, SSH_USER, SSH_KEY, SITE_DIR, SITE_URL, SITE_PORT
 CONF = "/etc/nginx/conf.d/yuzhou.conf"
-SITE_URL = "http://59.110.105.227:8081/coldsmoke"
 MARK = "# P0-5 cache policy"
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -67,7 +64,7 @@ CHECK_PATHS = [
 def connect():
     c = paramiko.SSHClient()
     c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    c.connect(HOST, 22, USER, key_filename=KEY, timeout=20)
+    c.connect(HOST, SSH_PORT, SSH_USER, key_filename=SSH_KEY, timeout=20)
     return c
 
 
@@ -86,7 +83,7 @@ def header(url, name):
 
 
 def remote_header(c, path, name):
-    out, _ = ssh(c, "curl -sI http://127.0.0.1:8081/coldsmoke%s" % path)
+    out, _ = ssh(c, "curl -sI http://127.0.0.1:%s/coldsmoke%s" % (SITE_PORT, path))
     status = next((ln.split()[1] for ln in out.splitlines() if ln.startswith("HTTP/")), "?")
     val = next((ln.split(":", 1)[1].strip() for ln in out.splitlines()
                 if ln.lower().startswith(name.lower() + ":")), None)

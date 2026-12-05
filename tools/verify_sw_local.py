@@ -20,11 +20,11 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from _config import SITE_URL, EDGE
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "website"
 ASSETS = ROOT / "android-app" / "app" / "src" / "main" / "assets"
 SNAP = ROOT / "docs" / "server-archive" / datetime.date.today().isoformat()
-EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
 # 本地副本根：<tmp>/coldsmoke/
 TMP = ROOT / "docs" / "server-archive" / "_sw_local_site"
@@ -65,7 +65,7 @@ def build_local_site():
     shutil.copytree(WEB / "fonts", fonts_dst)
     # releases.json：本地无源码副本，取远端现有清单；取不到则写空清单，不阻塞 SW 验证
     try:
-        with urllib.request.urlopen("http://59.110.105.227:8081/coldsmoke/releases.json", timeout=15) as r:
+        with urllib.request.urlopen(SITE_URL + "/releases.json", timeout=15) as r:
             (SITE / "releases.json").write_bytes(r.read())
     except Exception as e:
         (SITE / "releases.json").write_text('{"items": []}', encoding="utf-8")

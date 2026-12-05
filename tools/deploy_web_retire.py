@@ -19,11 +19,7 @@ from pathlib import Path
 
 import paramiko
 
-HOST = os.environ.get("COLD_SSH_HOST", "59.110.105.227")
-USER = "root"
-KEY = os.environ.get("MARKET_KEY", os.environ.get("COLD_SSH_KEY", r"C:\Users\Administrator\.ssh\yun.pem"))
-SITE_DIR = "/www/wwwroot/coldsmoke"
-SITE_URL = "http://59.110.105.227:8081/coldsmoke"
+from _config import HOST, SSH_PORT, SSH_USER, SSH_KEY, SITE_DIR, SITE_URL
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "website"
@@ -49,7 +45,7 @@ def http(url, method="GET"):
 def main():
     c = paramiko.SSHClient()
     c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    c.connect(HOST, 22, USER, key_filename=KEY, timeout=20)
+    c.connect(HOST, SSH_PORT, SSH_USER, key_filename=SSH_KEY, timeout=20)
     sftp = c.open_sftp()
 
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")

@@ -29,20 +29,11 @@ import urllib.error
 from pathlib import Path
 
 # ---------------- 固定配置 ----------------
-APP_NAME = "ColdSmoke"
-APP_DISPLAY_NAME = "雪迹 Cold Smoke"
-PKG = "com.snowychunk.coldsmoke"
-APP_NO = 6
-REPO = "180lisilence/coldsmoke"
-HOST = os.environ.get("COLD_SSH_HOST", "59.110.105.227")
-# 域名 HTTPS 为对外入口；核验与投递以 ECS 8081 静态目录为准（博客机副本不在本工程管控范围）。
-DOMAIN_URL = "https://lizyi.asia/coldsmoke"
-SITE_URL = "http://59.110.105.227:8081/coldsmoke"
-SSH_USER = "root"
-SSH_KEY = os.environ.get("MARKET_KEY", os.environ.get("COLD_SSH_KEY", r"C:\Users\Administrator\.ssh\yun.pem"))
-SITE_DIR = "/www/wwwroot/coldsmoke"
-INBOX_DIR = "/www/wwwroot/updater/inbox"
-TOKEN_ENV = r"E:\workaddress\github-token.env"
+from _config import (
+    APP_NAME, APP_DISPLAY_NAME, PKG, APP_NO, REPO, HOST, SSH_PORT, SSH_USER, SSH_KEY,
+    SITE_DIR, INBOX_DIR, TOKEN_ENV, SITE_URL, PUBLIC_URL,
+)
+DOMAIN_URL = PUBLIC_URL
 
 ROOT = Path(__file__).resolve().parent.parent
 ANDROID_DIR = ROOT / "android-app"
@@ -144,7 +135,7 @@ def ssh_connect():
     import paramiko
     c = paramiko.SSHClient()
     c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    c.connect(HOST, 22, SSH_USER, key_filename=SSH_KEY, timeout=20)
+    c.connect(HOST, SSH_PORT, SSH_USER, key_filename=SSH_KEY, timeout=20)
     return c
 
 
@@ -206,7 +197,7 @@ def step_inbox(c, apk, ver_name, ver_code, note):
     sftp = c.open_sftp()
 
     # 幂等登记市场注册表（应用名与编号），扫描器从 apps.json 取展示名
-    reg_path = "/www/wwwroot/updater/apps.json"
+    reg_path = os.path.dirname(INBOX_DIR) + "/apps.json"
     try:
         with sftp.open(reg_path, "r") as rf:
             reg = json.loads(rf.read().decode("utf-8"))
@@ -229,7 +220,7 @@ def step_inbox(c, apk, ver_name, ver_code, note):
     with sftp.open(remote_json, "w") as f:
         f.write(json.dumps(side, ensure_ascii=False).encode("utf-8"))
     sftp.close()
-    out, err = ssh_run(c, "cd /www/wwwroot/updater && python3 scan.py 2>&1 | tail -3", 120)
+    out, err = ssh_run(c, "cd %s && python3 scan.py 2>&1 | tail -3" % os.path.dirname(INBOX_DIR), 120)
     record("inbox", "PASS", "%s.apk + .json，扫描已触发" % base)
     if out.strip():
         log(out.strip())
@@ -355,10 +346,11 @@ def step_release(token, apk, ver_name, note):
 
 # ---------------- 步骤 8：刷新更新记录数据 ----------------
 def step_records(c):
+    remote_script = os.environ.get("COLD_REMOTE_GEN_SCRIPT", "/root/gen_releases_coldsmoke.py")
     sftp = c.open_sftp()
-    sftp.put(str(GEN_RELEASES), "/root/gen_releases_coldsmoke.py")
+    sftp.put(str(GEN_RELEASES), remote_script)
     sftp.close()
-    out, err = ssh_run(c, "python3 /root/gen_releases_coldsmoke.py", 120)
+    out, err = ssh_run(c, "python3 %s" % remote_script, 120)
     log(out.strip())
     if err.strip():
         log("records stderr: " + err.strip()[-300:])

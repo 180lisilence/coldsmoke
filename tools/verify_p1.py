@@ -3,7 +3,7 @@
 import urllib.request
 import urllib.error
 
-BASE = "http://59.110.105.227:8081/coldsmoke"
+from _config import SITE_URL as BASE, PUBLIC_URL
 
 FONTS = [
     "fonts/jost.css", "fonts/cormorant.css", "fonts/noto-serif-sc.css",
@@ -50,11 +50,11 @@ def main():
     g1, g2 = bodies["版本一"], bodies["版本二"]
 
     checks = [
-        ("落地页 canonical", 'rel="canonical" href="https://lizyi.asia/coldsmoke/official/"' in landing),
+        ("落地页 canonical", 'rel="canonical" href="%s/official/"' % PUBLIC_URL in landing),
         ("落地页 OG title", 'og:title" content="雪迹 Cold Smoke' in landing),
         ("落地页 SW 注册", "navigator.serviceWorker.register('../sw.js')" in landing),
-        ("选择页 canonical", 'rel="canonical" href="https://lizyi.asia/coldsmoke/play/"' in sel),
-        ("选择页 OG url", 'og:url" content="https://lizyi.asia/coldsmoke/play/"' in sel),
+        ("选择页 canonical", 'rel="canonical" href="%s/play/"' % PUBLIC_URL in sel),
+        ("选择页 OG url", 'og:url" content="%s/play/"' % PUBLIC_URL in sel),
         ("选择页 SW 注册", "navigator.serviceWorker.register('../sw.js')" in sel),
         ("选择页本机留存说明", "保存在当前浏览器本机，不上传服务器" in sel),
         ("隐私页 canonical", "official/privacy.html" in bodies["隐私页"]),
@@ -73,7 +73,7 @@ def main():
     ok = st == 200 and (ct or "").startswith("image/png")
     print("  og-image.png", st, ct, cl, "PASS" if ok else "FAIL")
     for name, body in (("落地页", landing), ("选择页", sel), ("隐私页", bodies["隐私页"])):
-        has = 'og:image" content="https://lizyi.asia/coldsmoke/og-image.png"' in body
+        has = 'og:image" content="%s/og-image.png"' % PUBLIC_URL in body
         print("  %s og:image 引用 %s" % (name, "PASS" if has else "FAIL"))
 
 

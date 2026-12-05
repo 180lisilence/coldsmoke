@@ -9,19 +9,16 @@
 """
 import datetime
 import json
-import os
 import urllib.request
 import urllib.error
 from pathlib import Path
 
 import paramiko
 
-HOST = os.environ.get("COLD_SSH_HOST", "59.110.105.227")
-USER = "root"
-KEY = os.environ.get("MARKET_KEY", os.environ.get("COLD_SSH_KEY", r"C:\Users\Administrator\.ssh\yun.pem"))
-SITE_DIR = "/www/wwwroot/coldsmoke"
+from _config import (
+    HOST, SSH_PORT, SSH_USER, SSH_KEY, SITE_DIR, SITE_URL, PUBLIC_URL,
+)
 PLAY_DIR = SITE_DIR + "/play"
-SITE_URL = "http://59.110.105.227:8081/coldsmoke"
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "android-app" / "app" / "src" / "main" / "assets"
@@ -54,17 +51,17 @@ REPLACEMENTS = [
     # P2-2/P2-4：选择页 SEO/OG 元信息
     (
         '<title>雪迹 Cold Smoke</title>',
-        """  <title>选择版本 · 雪迹 Cold Smoke</title>
+        f"""  <title>选择版本 · 雪迹 Cold Smoke</title>
   <meta name="description" content="选择雪迹 Cold Smoke 的版本一开始游玩：版本一雪山滑行场景，版本二同一座山的另一版表现；成绩保存在本机浏览器。">
   <meta name="keywords" content="雪迹,Cold Smoke,雪山滑行,WebGL,小游戏,版本选择">
   <meta name="theme-color" content="#05080d">
-  <link rel="canonical" href="https://lizyi.asia/coldsmoke/play/">
+  <link rel="canonical" href="{PUBLIC_URL}/play/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="雪迹 Cold Smoke">
   <meta property="og:title" content="选择版本 · 雪迹 Cold Smoke">
   <meta property="og:description" content="WebGL 雪山滑行小游戏，浏览器打开即玩；成绩、徽章与变体开关保存在本机浏览器。">
-  <meta property="og:url" content="https://lizyi.asia/coldsmoke/play/">
-  <meta property="og:image" content="https://lizyi.asia/coldsmoke/og-image.png">
+  <meta property="og:url" content="{PUBLIC_URL}/play/">
+  <meta property="og:image" content="{PUBLIC_URL}/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">""",
@@ -127,7 +124,7 @@ def main():
 
     c = paramiko.SSHClient()
     c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    c.connect(HOST, 22, USER, key_filename=KEY, timeout=20)
+    c.connect(HOST, SSH_PORT, SSH_USER, key_filename=SSH_KEY, timeout=20)
     sftp = c.open_sftp()
     ssh(c, "mkdir -p %s %s/fonts" % (PLAY_DIR, SITE_DIR))
 

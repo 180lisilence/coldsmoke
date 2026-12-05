@@ -8,17 +8,27 @@
 - archiveLatest 取归档列表中最新的一个 tag。
 """
 import json
+import os
 import urllib.request
 
-REPO = "180lisilence/coldsmoke"
-TOKEN = open("/root/.gh_token").read().strip()
-OUT = "/www/wwwroot/coldsmoke/releases.json"
+from _config import REPO, SITE_DIR
+
+TOKEN = os.environ.get("COLD_GH_TOKEN", "")
+TOKEN_FILE = os.environ.get("COLD_GH_TOKEN_FILE", "/root/.gh_token")
+OUT = SITE_DIR + "/releases.json"
 TPL_MARKS = ("包名：", "签名：", "提交号：")
+
+
+def _token():
+    if TOKEN:
+        return TOKEN
+    with open(TOKEN_FILE) as f:
+        return f.read().strip()
 
 
 def api(path):
     req = urllib.request.Request("https://api.github.com" + path)
-    req.add_header("Authorization", "token " + TOKEN)
+    req.add_header("Authorization", "token " + _token())
     req.add_header("User-Agent", "coldsmoke-release")
     req.add_header("Accept", "application/vnd.github+json")
     return json.loads(urllib.request.urlopen(req, timeout=30).read().decode())
